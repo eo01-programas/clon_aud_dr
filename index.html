@@ -1,0 +1,3286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inspectorio - Registro de texto</title>
+    <style>
+:root {
+    --primary: #0056b3;
+    --primary-dark: #003b7f;
+    --bg: #f0f2f5;
+    --card: #ffffff;
+    --label: #555;
+    --border: #ccd0d5;
+    --highlight: #e8f0fe;
+    --success: #28a745;
+    --danger: #dc3545;
+    --warning: #ff9800;
+    --muted: #6c757d;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background-color: var(--bg);
+    margin: 0;
+    padding-bottom: 50px;
+    color: #222;
+}
+
+header {
+    background: #fff;
+    padding: 12px 15px;
+    border-bottom: 2px solid var(--primary);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: padding 0.2s ease;
+}
+
+.header-collapsible {
+    display: block;
+}
+
+header.header-collapsed {
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+header.header-collapsed .header-collapsible {
+    display: none;
+}
+
+header.header-collapsed .search-top-bar {
+    margin-bottom: 0;
+}
+
+.header-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.full-width {
+    grid-column: span 2;
+}
+
+.container {
+    padding: 15px;
+}
+
+.app-module {
+    display: none;
+}
+
+.app-module.active {
+    display: block;
+    animation: fadeIn 0.25s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.card-primary {
+    border: 2px solid var(--primary);
+}
+
+.card-title {
+    color: var(--primary);
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 6px;
+    text-transform: uppercase;
+}
+
+.inner-title {
+    margin-top: 25px;
+}
+
+.field {
+    margin-bottom: 15px;
+}
+
+.search-field {
+    margin-bottom: 0;
+    flex: 1;
+}
+
+label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--label);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.2px;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    background: #fff;
+    outline-color: var(--primary);
+}
+
+textarea {
+    resize: vertical;
+}
+
+input[readonly],
+textarea[readonly] {
+    background-color: #e9ecef;
+    color: #495057;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.multi-select {
+    height: 105px;
+    overflow-y: auto;
+}
+
+.help-text {
+    font-size: 0.82rem;
+    color: #666;
+    margin: 0 0 15px;
+    line-height: 1.45;
+}
+
+.soft-line {
+    border: 0;
+    border-top: 1px solid #eee;
+    margin: 18px 0;
+}
+
+.check-item {
+    background: #f9f9f9;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    border-left: 4px solid #d5d5d5;
+}
+
+.total-box {
+    background-color: var(--highlight);
+    border: 2px solid var(--primary);
+    font-weight: 800;
+    color: var(--primary);
+    text-align: center;
+    font-size: 1.2rem;
+}
+
+.po-block,
+.dynamic-block {
+    border: 2px dashed #bbb;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    background-color: #fafafa;
+}
+
+.po-header,
+.block-header {
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 14px;
+    font-size: 0.95rem;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 6px;
+}
+
+.centered {
+    text-align: center;
+}
+
+.result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.result-item {
+    background: #fff;
+    border: 1px solid #ccc;
+    padding: 10px 5px;
+    border-radius: 8px;
+    font-weight: 800;
+}
+
+.result-critical {
+    color: #c80000;
+    font-size: 0.7rem;
+}
+
+.result-major {
+    color: var(--warning);
+    font-size: 0.7rem;
+}
+
+.result-minor {
+    color: var(--primary);
+    font-size: 0.7rem;
+}
+
+.result-area {
+    border-color: var(--primary);
+    margin-top: 20px;
+}
+
+.verdict-box {
+    padding: 14px;
+    text-align: center;
+    font-size: 1.35rem;
+    font-weight: 800;
+    border-radius: 8px;
+    color: #fff;
+    margin-top: 5px;
+    transition: 0.25s;
+}
+
+.verdict-pass {
+    background-color: var(--success);
+    border: 2px solid #1e7e34;
+}
+
+.verdict-fail {
+    background-color: var(--danger);
+    border: 2px solid #bd2130;
+}
+
+.verdict-default {
+    background-color: var(--muted);
+    border: 2px solid #495057;
+    font-size: 1rem;
+}
+
+.btn-nav {
+    width: 100%;
+    padding: 15px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 1rem;
+    margin-top: 10px;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    display: block;
+}
+
+.btn-nav:hover,
+.btn-lupa:hover,
+.btn-table:hover,
+.btn-inline-danger:hover {
+    filter: brightness(0.95);
+}
+
+.btn-secondary {
+    background: var(--muted);
+}
+
+.btn-outline {
+    background: transparent;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    margin-bottom: 15px;
+}
+
+.btn-success {
+    background: var(--success);
+    margin-bottom: 15px;
+}
+
+.btn-pdf {
+    background: #6f42c1;
+}
+
+.btn-inline-danger {
+    border: none;
+    background: var(--danger);
+    color: white;
+    padding: 9px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 800;
+    margin-top: 4px;
+}
+
+.test-section {
+    border: 1px solid #eee;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    background-color: #fdfdfd;
+}
+
+.sub-header {
+    background: #e9ecef;
+    padding: 8px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    margin-bottom: 15px;
+    border-radius: 5px;
+    text-align: center;
+}
+
+.camera-box {
+    background: #fdfdfd;
+    padding: 15px;
+    border: 2px dashed var(--primary);
+    border-radius: 12px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.camera-preview {
+    width: 100%;
+    border-radius: 8px;
+    display: none;
+    margin-bottom: 15px;
+}
+
+.photo-gallery {
+    margin-top: 10px;
+}
+
+.photo-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px;
+    margin-bottom: 12px;
+    background: #f9f9f9;
+}
+
+.photo-item img {
+    width: 100%;
+    border-radius: 7px;
+    margin-bottom: 6px;
+    display: block;
+}
+
+.photo-title {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 8px;
+    word-break: break-word;
+}
+
+.btn-delete-photo {
+    background-color: var(--danger);
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s;
+    text-transform: uppercase;
+    min-height: 44px;
+    width: 100%;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+.search-top-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 45px 45px;
+    gap: 6px;
+    background: var(--highlight);
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    align-items: center;
+    border: 1px solid var(--primary);
+}
+
+.btn-lupa {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 45px;
+}
+
+.btn-save-top {
+    background: var(--success);
+}
+
+.btn-clear-top {
+    background: var(--muted);
+}
+
+.btn-grid-top {
+    background: var(--primary-dark);
+    gap: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    white-space: nowrap;
+    min-width: 45px;
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+.header-action-group {
+    display: inline-flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0;
+    min-width: 126px;
+    height: 45px;
+    border-radius: 9px;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(0, 86, 179, 0.18);
+}
+
+.header-action-group .btn-lupa {
+    border-radius: 0;
+    min-width: 42px;
+    width: 42px;
+    height: 45px;
+    padding: 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.header-action-group .btn-lupa:last-child {
+    border-right: none;
+}
+
+.btn-action-grouped {
+    flex: 0 0 42px;
+}
+
+
+.header-actions-dropdown {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-actions-menu {
+    background: var(--success);
+    color: #fff;
+    font-weight: 900;
+}
+
+.header-actions-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    width: 190px;
+    background: #fff;
+    border: 1px solid var(--primary);
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+    padding: 6px;
+    z-index: 10050;
+}
+
+.header-actions-menu.hidden {
+    display: none;
+}
+
+.header-actions-menu button {
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 10px;
+    margin: 0 0 6px 0;
+    color: #fff;
+    font-weight: 900;
+    font-size: 0.86rem;
+    cursor: pointer;
+    text-align: left;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.header-actions-menu button:last-child {
+    margin-bottom: 0;
+}
+
+.header-actions-menu .menu-save {
+    background: var(--success);
+}
+
+.header-actions-menu .menu-clear {
+    background: var(--muted);
+}
+
+.header-actions-menu .menu-grid {
+    background: var(--primary-dark);
+}
+
+.header-actions-menu button:hover {
+    filter: brightness(0.95);
+}
+
+.scroll-float-btn {
+    position: fixed;
+    right: 14px;
+    bottom: 84px;
+    z-index: 600;
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 999px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 900;
+    line-height: 42px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.scroll-float-btn:active {
+    transform: scale(0.96);
+}
+
+@media (min-width: 560px) {
+    .scroll-float-btn {
+        right: calc((100vw - 540px) / 2 + 14px);
+    }
+}
+
+.search-field {
+    position: relative;
+}
+
+.search-suggestions {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 6px);
+    background: #fff;
+    border: 1px solid var(--primary);
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+    z-index: 10000;
+    overflow: hidden;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.search-suggestions.hidden {
+    display: none;
+}
+
+.search-suggestion-item {
+    width: 100%;
+    border: none;
+    background: #fff;
+    text-align: left;
+    padding: 10px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid #eef2f7;
+    display: block;
+}
+
+.search-suggestion-item:hover,
+.search-suggestion-item:focus {
+    background: var(--highlight);
+    outline: none;
+}
+
+.search-suggestion-main {
+    font-weight: 900;
+    color: var(--primary-dark);
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.search-suggestion-sub {
+    color: var(--muted);
+    font-size: 0.78rem;
+    margin-top: 3px;
+    line-height: 1.35;
+}
+
+.search-suggestion-empty {
+    padding: 10px 12px;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+
+.status-line {
+    margin-bottom: 10px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+/* Modal de reportes */
+#modalReportes {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 9999;
+    backdrop-filter: blur(4px);
+}
+
+#modalReportes.hidden {
+    display: none;
+}
+
+#modalReportesContent {
+    width: min(98%, 1450px);
+    max-height: 96vh;
+    background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+    border-radius: 14px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+    border: 2px solid var(--primary);
+    animation: appearModal 0.2s ease-out;
+}
+
+@keyframes appearModal {
+    from {
+        transform: scale(0.98);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+#modalReportesHeader {
+    padding: 16px 18px;
+    background: linear-gradient(90deg, var(--primary-dark), #0068ce);
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#modalReportesHeader strong {
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+}
+
+#modalReportesHeader button {
+    border: none;
+    border-radius: 8px;
+    background: #ff4b4b;
+    color: white;
+    cursor: pointer;
+    padding: 7px 14px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+#modalReportesBodyWrapper {
+    padding: 14px;
+    overflow: auto;
+    background: #f4f8ff;
+}
+
+.table-wrapper {
+    overflow: auto;
+    max-height: 74vh;
+}
+
+#modalReportesBody {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+#modalReportesBody th,
+#modalReportesBody td {
+    border: 1px solid #cdd3e0;
+    padding: 8px 10px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+#modalReportesBody th {
+    background: #f2f7ff;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+#modalReporteFiltro {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1px solid #7ca8d6;
+    border-radius: 8px;
+    font-size: 13px;
+    background: white;
+}
+
+#modalReportesStatus {
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+    color: #1d3255;
+    font-weight: 700;
+}
+
+.actions-cell {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.btn-table {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 5px 8px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+.btn-table-pdf {
+    background: #6f42c1;
+}
+
+.btn-delete-report {
+    background-color: transparent;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 1.05rem;
+    transition: all 0.2s;
+}
+
+.btn-delete-report:hover {
+    background-color: #ffeaea;
+    border-color: var(--danger);
+    transform: scale(1.05);
+}
+
+/* Modal de guardado */
+#savingModal.hidden {
+    display: none;
+}
+
+#savingModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10005;
+    backdrop-filter: blur(5px);
+}
+
+#savingModalContent {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    width: min(90%, 420px);
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    animation: scaleUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes scaleUp {
+    from {
+        transform: scale(0.84);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+#savingTitle {
+    margin: 15px 0 5px;
+    color: var(--primary);
+}
+
+#savingText {
+    color: #666;
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+}
+
+#savingCheck {
+    font-size: 60px;
+    color: var(--success);
+    margin-bottom: 10px;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 5px solid #f3f3f3;
+    border-top: 5px solid var(--primary);
+    border-radius: 50%;
+    margin: 0 auto 15px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+#savingSummary {
+    text-align: left;
+    margin-top: 15px;
+    background: #f8faff;
+    padding: 15px;
+    border-radius: 12px;
+}
+
+.summary-item {
+    font-size: 0.82rem;
+    margin-bottom: 6px;
+    color: #333;
+}
+
+.final-summary {
+    background: #fff;
+    border: 2px solid var(--primary);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 15px;
+    box-shadow: 0 4px 12px rgba(0, 86, 179, 0.15);
+}
+
+.final-icon {
+    text-align: center;
+    font-size: 2.5rem;
+    color: var(--success);
+}
+
+.final-title {
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 10px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 0.85rem;
+}
+
+.summary-row span {
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--label);
+    font-size: 0.7rem;
+}
+
+.status-success {
+    color: var(--success);
+}
+
+.final-comments {
+    margin-top: 15px;
+    background: #f9f9f9;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 0.85rem;
+    color: #444;
+}
+
+.final-comments p {
+    margin: 5px 0 0;
+}
+
+.toast {
+    position: fixed;
+    bottom: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 11px 16px;
+    border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    z-index: 10006;
+    color: #fff;
+    font-size: 0.9rem;
+    max-width: 92%;
+    text-align: center;
+    transition: bottom 0.2s ease;
+}
+
+.toast-ok {
+    bottom: 20px;
+    background: var(--success);
+}
+
+.toast-error {
+    bottom: 20px;
+    background: var(--danger);
+}
+
+@media (min-width: 500px) {
+    body {
+        max-width: 540px;
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 420px) {
+    .header-row {
+        grid-template-columns: 1fr;
+    }
+
+    .full-width {
+        grid-column: auto;
+    }
+
+    .btn-lupa {
+        padding: 10px 11px;
+        min-width: 40px;
+    }
+
+    .actions-cell {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+
+
+/* Ajustes v11: grilla responsiva en celular */
+body.modal-open {
+    overflow: hidden;
+}
+
+#modalReportes {
+    width: 100vw;
+    height: 100dvh;
+    left: 0;
+    top: 0;
+}
+
+#modalReportesContent {
+    width: min(98vw, 1450px);
+    max-height: 96dvh;
+}
+
+@media (max-width: 640px) {
+    body {
+        max-width: none;
+        width: 100%;
+        margin: 0;
+    }
+
+    #modalReportes {
+        align-items: stretch;
+        justify-content: stretch;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    #modalReportesContent {
+        width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        border: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    #modalReportesHeader {
+        padding: 12px;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    #modalReportesHeader strong {
+        font-size: 0.9rem;
+        line-height: 1.2;
+    }
+
+    #modalReportesHeader button {
+        padding: 8px 10px;
+        font-size: 0.78rem;
+        white-space: nowrap;
+    }
+
+    #modalReportesBodyWrapper {
+        padding: 10px;
+        flex: 1;
+        overflow: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #modalReportesStatus {
+        font-size: 0.82rem;
+        line-height: 1.35;
+    }
+
+    #modalReporteFiltro {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        margin-bottom: 10px;
+        font-size: 0.9rem;
+    }
+
+    .table-wrapper {
+        max-height: none;
+        overflow: visible;
+    }
+
+    #modalReportesBody,
+    #modalReportesBody thead,
+    #modalReportesBody tbody,
+    #modalReportesBody th,
+    #modalReportesBody td,
+    #modalReportesBody tr {
+        display: block;
+        width: 100%;
+    }
+
+    #modalReportesBody thead {
+        position: absolute;
+        left: -9999px;
+        width: 1px;
+    }
+}
+
+/* === Réplica solo texto: exportación y avisos === */
+.header-actions-menu .menu-export { background: #17a2b8; }
+.config-warning { background: var(--danger); color: #fff; font-weight: 800; padding: 10px 14px; text-align: center; font-size: .9rem; }
+.config-warning.hidden { display: none; }
+#modalExportar { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(0, 0, 0, .75); backdrop-filter: blur(4px); }
+#modalExportar.hidden { display: none; }
+#modalExportarContent { width: min(100%, 620px); max-height: 96vh; overflow: auto; background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%); border: 2px solid var(--primary); border-radius: 14px; box-shadow: 0 16px 40px rgba(0, 0, 0, .4); animation: appearModal .2s ease-out; }
+#modalExportarHeader { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; color: #fff; background: linear-gradient(90deg, var(--primary-dark), #0068ce); }
+#modalExportarHeader strong { font-size: 1.05rem; letter-spacing: .5px; }
+#modalExportarHeader button { padding: 7px 14px; color: #fff; font-weight: 800; text-transform: uppercase; cursor: pointer; background: #ff4b4b; border: none; border-radius: 8px; }
+#modalExportarBody { padding: 16px; background: #f4f8ff; }
+.export-check { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 14px; color: #222; font-size: .85rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.export-check input { width: auto; margin-top: 2px; }
+#exportResumen { margin-bottom: 12px; padding: 10px 12px; color: var(--primary-dark); background: var(--highlight); border-radius: 8px; }
+#btnDescargarSql:disabled { opacity: .5; cursor: not-allowed; }
+.badge-export { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 800; }
+.badge-export.si { background: #d4edda; color: #1e7e34; }
+.badge-export.no { background: #fff3cd; color: #856404; }
+
+    </style>
+</head>
+<body>
+
+<!--
+    Inspectorio · Réplica solo texto (Google Sheets)
+    ------------------------------------------------
+    Réplica de la versión Scriptcase (EO_4_0/form_auditoria) para registrar reportes SIN fotografías.
+    Los datos se guardan en Google Sheets (Hoja1) mediante el Apps Script de Code.gs.
+    Al día siguiente se descargan con "Exportar a MySQL" (archivo .sql) y se ejecutan en la base
+    de la aplicación Scriptcase, donde luego se suben las fotos.
+
+    CONFIGURACIÓN: pegue abajo, en INSPECTORIO_CONFIG, la URL de la implementación del Apps Script.
+-->
+<script>
+    window.INSPECTORIO_CONFIG = {
+        // URL de la aplicación web del Apps Script (termina en /exec)
+        API_URL: 'https://script.google.com/macros/s/AKfycbwc5j8EP7lnBw-KEsbX8IfobCHKR51eaa_w0SaeAm3BfTKnF3NFhp5VAerfN0t5nIKn6g/exec',
+        // Debe coincidir con CLAVE_ACCESO de Code.gs (déjelo vacío en ambos si no usa clave)
+        CLAVE_ACCESO: ''
+    };
+</script>
+
+<button id="btnScrollFloat" class="scroll-float-btn" onclick="toggleScrollPosition()" title="Ir al fondo" aria-label="Ir al fondo">⬇️</button>
+
+<div id="configWarning" class="config-warning hidden">
+    Falta configurar la URL del Apps Script (INSPECTORIO_CONFIG.API_URL en index.html). No se podrá guardar.
+</div>
+
+<header id="appHeader">
+    <div class="search-top-bar">
+        <div class="field search-field">
+            <input id="inputBuscarReporte" type="text" placeholder="Inspection Nº / Reporte..." autocomplete="off">
+            <div id="reportSearchSuggestions" class="search-suggestions hidden"></div>
+        </div>
+        <div class="header-actions-dropdown">
+            <button id="btnHeaderActions" type="button" class="btn-lupa btn-actions-menu" onclick="toggleHeaderActionMenu(event)" title="Acciones" aria-label="Acciones" aria-haspopup="true" aria-expanded="false">☰</button>
+            <div id="headerActionsMenu" class="header-actions-menu hidden" role="menu" aria-label="Acciones del reporte">
+                <button type="button" class="menu-save" onclick="closeHeaderActionMenu(); guardarReporte();" role="menuitem">💾 Guardar</button>
+                <button type="button" class="menu-clear" onclick="closeHeaderActionMenu(); nuevoReporte(true);" role="menuitem">🧹 Limpiar</button>
+                <button type="button" class="menu-grid" onclick="closeHeaderActionMenu(); mostrarModalReportes(true);" role="menuitem">▦ Grilla</button>
+                <button type="button" class="menu-export" onclick="closeHeaderActionMenu(); mostrarModalExportar();" role="menuitem">⬇️ Exportar a MySQL</button>
+            </div>
+        </div>
+        <button id="btnToggleHeader" type="button" class="btn-lupa btn-toggle-header" onclick="toggleHeaderPanel()" title="Ocultar encabezado" aria-label="Ocultar encabezado" aria-controls="headerCollapsibleArea" aria-expanded="true">⬆️</button>
+    </div>
+
+    <div id="headerCollapsibleArea" class="header-collapsible">
+        <div id="searchStatus" class="status-line hidden"></div>
+
+        <div class="header-row">
+            <div class="field full-width">
+                <label>Client Name</label>
+                <select id="hdrClientName">
+                    <option value="">Cargando clientes...</option>
+                </select>
+            </div>
+            <div class="field"><label>Inspection Nº</label><input id="hdrInspNum" type="text"></div>
+            <div class="field"><label>Report Date</label><input id="hdrReportDate" type="date"></div>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+
+    <div id="moduleA" class="app-module active">
+        <section class="card">
+            <div class="card-title">A. GENERAL</div>
+
+            <div class="field"><label>Vendor/Supplier Name</label>
+                <select id="a_vendor_supplier">
+                    <option>Cofaco Industries SAC</option>
+                    <option>Garment Industries SAC</option>
+                </select>
+            </div>
+
+            <div class="field"><label>MMS Vendor Code</label>
+                <select id="a_mms_vendor_code">
+                    <option>Cofaco Industries SAC</option>
+                    <option>Garment Industries SAC</option>
+                </select>
+            </div>
+
+            <div class="field"><label>Factory Name</label>
+                <select id="a_factory_name">
+                    <option>Cofaco</option>
+                    <option>Cititex 1</option>
+                    <option>Cititex 2</option>
+                </select>
+            </div>
+
+            <div class="field"><label>Style Nº</label><input id="a_style_no" type="text"></div>
+
+            <div class="field"><label>Fabric Mill Name</label>
+                <select id="a_fabric_mill_name">
+                    <option>Cofaco Industries SAC</option>
+                </select>
+            </div>
+
+            <div class="field"><label>Main Fabric Article Nº</label><input id="a_main_fabric_article_no" type="text"></div>
+
+            <div class="field"><label>Brand</label>
+                <select id="a_brand">
+                    <option>Women's</option>
+                    <option>Men's</option>
+                    <option>Accesories</option>
+                </select>
+            </div>
+
+            <div class="field"><label>Inspection Date</label><input id="a_inspection_date" type="date"></div>
+            <div class="field"><label>Inspection Location</label><input id="a_inspection_location" type="text"></div>
+            <div class="field"><label>Season / Year</label><input id="a_season_year" type="text"></div>
+            <div class="field"><label>P.O. Nº</label><input id="a_po_no" type="text"></div>
+
+            <div class="header-row">
+                <div class="field"><label>Color Desc.</label><input id="a_color_desc" type="text"></div>
+                <div class="field"><label>Color Code</label><input id="a_color_code" type="text"></div>
+            </div>
+
+            <div class="field"><label>Country of Origin</label>
+                <select id="a_country_origin">
+                    <option>Peru</option>
+                    <option>China</option>
+                </select>
+            </div>
+
+            <div class="field"><label>Protocol Nº</label><input id="a_protocol_no" type="text"></div>
+            <div class="field"><label>Ship Date</label><input id="a_ship_date" type="date"></div>
+            <div class="field"><label>Inspector Name</label><input id="a_inspector_name" type="text"></div>
+
+            <div class="field"><label>Service Performed</label>
+                <select id="a_service_performed">
+                    <option>FRI</option>
+                    <option>1st Re-FRI</option>
+                    <option>2nd Re-FRI</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Country of Distribution</label>
+                <select id="a_country_distribution" multiple class="multi-select">
+                    <option>US</option>
+                    <option>Canada</option>
+                    <option>EU</option>
+                    <option>UK</option>
+                </select>
+            </div>
+        </section>
+
+        <button class="btn-nav" onclick="goToModule('moduleB')">SIGUIENTE: MÓDULO B</button>
+    </div>
+
+    <div id="moduleB" class="app-module">
+        <section class="card card-primary">
+            <div class="card-title">B. INSPECTION OVERALL RESULT SUMMARY</div>
+
+            <div class="field">
+                <label>1. OVERALL RESULT</label>
+                <select id="resGlobal" onchange="checkPending()">
+                    <option value="" disabled selected>Seleccione...</option>
+                    <option value="PASS">PASS</option>
+                    <option value="FAIL">FAIL</option>
+                    <option value="PENDING">PENDING FOR CLIENT</option>
+                </select>
+            </div>
+
+            <div id="boxPending" class="field hidden">
+                <label>Due to:</label>
+                <textarea id="b_pending_reason" rows="2" placeholder="Motivo del pendiente..."></textarea>
+            </div>
+
+            <hr class="soft-line">
+            <div id="checkListModuleB"></div>
+        </section>
+
+        <button class="btn-nav btn-secondary" onclick="goToModule('moduleA')">ATRÁS</button>
+        <button class="btn-nav" onclick="goToModule('moduleC')">SIGUIENTE: MÓDULO C</button>
+    </div>
+
+    <div id="moduleC" class="app-module">
+        <section class="card">
+            <div class="card-title">C. REMARKS</div>
+            <div class="field"><label>Workmanship Defectives</label><input type="number" id="workmanship" value="0" min="0" oninput="calculateRejectTotal()"></div>
+            <div class="field"><label>Measurements Defectives</label><input type="number" id="measurements" value="0" min="0" oninput="calculateRejectTotal()"></div>
+            <div class="field"><label>On-site Defectives</label><input type="number" id="onsite" value="0" min="0" oninput="calculateRejectTotal()"></div>
+            <div class="field">
+                <label>Reject Goods Quantity (TOTAL)</label>
+                <input type="text" id="totalReject" class="total-box" value="0" readonly>
+            </div>
+            <div class="field"><label>Additional Remarks / Observations</label><textarea id="c_remarks" rows="4"></textarea></div>
+        </section>
+
+        <button class="btn-nav btn-secondary" onclick="goToModule('moduleB')">ATRÁS</button>
+        <button class="btn-nav" onclick="goToModule('moduleD')">SIGUIENTE: MÓDULO D</button>
+    </div>
+
+    <div id="moduleD" class="app-module">
+        <section class="card">
+            <div class="card-title">D. QUANTITY</div>
+            <p class="help-text">Ingrese los datos por cada P.O. Puede agregar múltiples P.O. usando el botón inferior.</p>
+
+            <div id="po-container"></div>
+            <button class="btn-nav btn-outline" onclick="addNextPO()">+ AGREGAR SIGUIENTE P.O.</button>
+        </section>
+
+        <button class="btn-nav btn-secondary" onclick="goToModule('moduleC')">ATRÁS</button>
+        <button class="btn-nav" onclick="goToModule('moduleE')">SIGUIENTE: MÓDULO E</button>
+    </div>
+
+    <div id="moduleE" class="app-module">
+        <section class="card">
+            <div class="card-title">E. WORKMANSHIP (Basic Function & Appearance)</div>
+
+            <div class="field">
+                <label>Inspection Standard</label>
+                <input id="e_inspection_standard" type="text" value="ANSI/ASQ Z1.4 (formerly known as MIL-STD-105E)" readonly>
+            </div>
+
+            <div class="header-row">
+                <div class="field">
+                    <label>Inspection Level</label>
+                    <select id="e_inspection_level">
+                        <option>I</option>
+                        <option>II</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Sampling Plan</label>
+                    <select id="e_sampling_plan">
+                        <option>Single/Normal</option>
+                        <option>Double</option>
+                        <option>Multiple</option>
+                        <option>Reduced</option>
+                        <option>Expanded</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="field">
+                <label>AQL Critical Defectives</label>
+                <input id="e_aql_critical" type="text" value="Not allowed" readonly>
+            </div>
+
+            <div class="header-row">
+                <div class="field">
+                    <label>AQL Major Defectives</label>
+                    <select id="e_aql_major">
+                        <option>1</option>
+                        <option>1.5</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>AQL Minor Defectives</label>
+                    <select id="e_aql_minor">
+                        <option>0.5</option>
+                        <option>1</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="field"><label>Sample Size</label><input id="e_sample_size" type="text" placeholder="Alfanumérico (ej: 125)"></div>
+
+            <div class="card-title inner-title">Defective Description</div>
+
+            <div id="defects-container"></div>
+
+            <button class="btn-nav btn-outline" onclick="addNextDefect()">+ NUEVO DEFECTO</button>
+            <button class="btn-nav btn-success" onclick="finalizeDefects()">FINALIZAR Y CALCULAR</button>
+
+            <div id="results-area" class="dynamic-block hidden result-area">
+                <div class="block-header centered">RESULTADOS</div>
+                <label class="centered">Suma de Defectos (RESULT)</label>
+                <div class="result-grid">
+                    <div class="result-item"><span class="result-critical">CRITICAL</span><br><span id="resCrit">0</span></div>
+                    <div class="result-item"><span class="result-major">MAJOR</span><br><span id="resMaj">0</span></div>
+                    <div class="result-item"><span class="result-minor">MINOR</span><br><span id="resMin">0</span></div>
+                </div>
+
+                <div class="field">
+                    <label>TOTAL SUMA DE DEFECTOS</label>
+                    <input type="text" id="totalResult" class="total-box" value="0" readonly>
+                </div>
+
+                <hr class="soft-line">
+
+                <div class="field">
+                    <label>ACCEPTANCE (Límite Aceptado)</label>
+                    <input type="text" id="acceptanceLimit" placeholder="Ingrese cantidad numérica" oninput="compareAcceptance()">
+                </div>
+
+                <div id="verdictBox" class="verdict-box verdict-default">ESPERANDO DATOS...</div>
+            </div>
+        </section>
+
+        <button class="btn-nav btn-secondary" onclick="goToModule('moduleD')">ATRÁS</button>
+        <button class="btn-nav" onclick="goToModule('moduleF')">SIGUIENTE: MÓDULO F</button>
+    </div>
+
+    <div id="moduleF" class="app-module">
+        <section class="card">
+            <div class="card-title">F. PACKING & ASSORTMENT</div>
+            <div class="block-header">Check Points</div>
+
+            <div class="field"><label>Description</label><input id="f_description" type="text" value="Carton quantity and assortment checking" readonly></div>
+            <div class="field"><label>Sample Size (cartons)</label><input id="f_sample_size" type="text" placeholder="Ej: 05 cartons"></div>
+
+            <div class="field">
+                <label>Factory equipment current calibration label available?</label>
+                <select id="f_calibration">
+                    <option value="" disabled selected>Seleccione opción...</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                    <option value="N/A">N/A</option>
+                </select>
+            </div>
+
+            <hr class="soft-line">
+
+            <div class="field">
+                <label>Findings (Issues Found?)</label>
+                <select id="findingsF" onchange="calculateResultF()">
+                    <option value="" disabled selected>Seleccione opción...</option>
+                    <option value="Yes">Yes (Se encontraron problemas)</option>
+                    <option value="No">No (Sin problemas)</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Result</label>
+                <div id="resultBoxF" class="verdict-box verdict-default">ESPERANDO SELECCIÓN...</div>
+            </div>
+        </section>
+
+        <button class="btn-nav btn-secondary" onclick="goToModule('moduleE')">ATRÁS</button>
+        <button class="btn-nav" onclick="goToModule('moduleG')">SIGUIENTE: MÓDULO G</button>
+    </div>
+
+    <div id="moduleG" class="app-module">
+        <section class="card">
+            <div class="card-title">G. ON-SITE TESTS</div>
+            <div class="sub-header">Check Points</div>
+            <div id="tests-container"></div>
+        </section>
+
+        <button class="btn-nav btn-secondary" onclick="goToModule('moduleF')">ATRÁS</button>
+        <button class="btn-nav" onclick="goToModule('moduleH')">SIGUIENTE: MÓDULO H</button>
+    </div>
+
+    <div id="moduleH" class="app-module">
+        <section class="card">
+            <div class="card-title">H. COMMENTS</div>
+            <p class="help-text">Esta versión registra solo texto. Las fotografías se suben después en la aplicación principal (Scriptcase), una vez importado el reporte.</p>
+
+            <div class="field">
+                <label>Comments / Additional Notes</label>
+                <textarea id="finalComments" rows="4" placeholder="Ingrese observaciones o comentarios finales del reporte..."></textarea>
+            </div>
+        </section>
+
+        <div id="finalSummaryPanel" class="hidden final-summary">
+            <div class="final-icon">✓</div>
+            <div class="final-title">REPORTE GUARDADO</div>
+            <hr class="soft-line">
+            <div class="summary-row"><span>Report Reviewer Name</span><strong>Maria Fernanda Benites</strong></div>
+            <div class="summary-row"><span>Date</span><strong id="finalDate"></strong></div>
+            <div class="summary-row"><span>Client</span><strong id="finalClient">Dish &amp; Duer</strong></div>
+            <div class="summary-row"><span>Status</span><strong class="status-success">SAVED ✓</strong></div>
+            <div id="finalCommentsDisplay" class="final-comments hidden">
+                <strong>Comments:</strong>
+                <p id="finalCommentsText"></p>
+            </div>
+        </div>
+
+        <button class="btn-nav btn-secondary" onclick="goToModule('moduleG')">ATRÁS</button>
+        <button class="btn-nav btn-success" onclick="guardarReporte()">💾 GUARDAR</button>
+        <button id="btn-nuevo-reporte" class="btn-nav hidden" onclick="nuevoReporte()" style="background:#0056b3;color:#fff;margin-top:10px;font-weight:bold;">📋 NUEVO REPORTE</button>
+    </div>
+
+</div>
+
+<div id="modalReportes" class="hidden">
+    <div id="modalReportesContent">
+        <div id="modalReportesHeader">
+            <strong>Reportes guardados (F11)</strong>
+            <button onclick="cerrarModalReportes()">Cerrar</button>
+        </div>
+        <div id="modalReportesBodyWrapper">
+            <div id="modalReportesStatus">Presione F11 para actualizar</div>
+            <input id="modalReporteFiltro" type="text" placeholder="Filtrar por fecha, número de reporte o cliente">
+            <div class="table-wrapper">
+                <table id="modalReportesBody">
+                    <thead>
+                        <tr>
+                            <th>Fecha Reporte</th>
+                            <th>N° Reporte</th>
+                            <th>Cliente</th>
+                            <th>Exportado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modalReportesTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modalExportar" class="hidden">
+    <div id="modalExportarContent">
+        <div id="modalExportarHeader">
+            <strong>Exportar a MySQL</strong>
+            <button onclick="cerrarModalExportar()">Cerrar</button>
+        </div>
+        <div id="modalExportarBody">
+            <p class="help-text">Descarga un archivo <strong>.sql</strong> para ejecutarlo en la base de la aplicación Scriptcase (por ejemplo con HeidiSQL o phpMyAdmin). Crea los reportes con su texto; las fotografías se suben después en Scriptcase. El archivo nunca borra reportes ni fotos.</p>
+
+            <div class="field">
+                <label>¿Qué reportes exportar?</label>
+                <select id="exportAlcance" onchange="actualizarResumenExportar()">
+                    <option value="pendientes">Solo pendientes (nuevos o modificados desde la última exportación)</option>
+                    <option value="todos">Todos los reportes de la hoja</option>
+                    <option value="fecha">Por fecha de reporte</option>
+                </select>
+            </div>
+
+            <div id="exportFechas" class="header-row hidden">
+                <div class="field"><label>Desde</label><input id="exportDesde" type="date" onchange="actualizarResumenExportar()"></div>
+                <div class="field"><label>Hasta</label><input id="exportHasta" type="date" onchange="actualizarResumenExportar()"></div>
+            </div>
+
+            <label class="export-check">
+                <input id="exportActualizar" type="checkbox">
+                <span>Si el Inspection Nº ya existe en MySQL, reemplazar su texto con el de la hoja (las fotos no se tocan). Sin marcar, los que ya existen se omiten.</span>
+            </label>
+
+            <div id="exportResumen" class="status-line">Cargando reportes...</div>
+
+            <button id="btnDescargarSql" class="btn-nav btn-success" onclick="descargarSql()">⬇️ DESCARGAR .SQL</button>
+        </div>
+    </div>
+</div>
+
+<div id="savingModal" class="hidden">
+    <div id="savingModalContent">
+        <div id="savingSpinner" class="spinner"></div>
+        <div id="savingCheck" class="hidden">✔️</div>
+        <h2 id="savingTitle">Guardando...</h2>
+        <p id="savingText">Iniciando proceso</p>
+
+        <div id="savingSummary" class="hidden">
+            <hr>
+            <div class="summary-item"><strong>FILA EN HOJA:</strong> <span id="sumIdReporte">-</span></div>
+            <div class="summary-item"><strong>Nº REPORTE:</strong> <span id="sumInspNum">-</span></div>
+            <div class="summary-item"><strong>CLIENTE:</strong> <span id="sumClient">-</span></div>
+            <div class="summary-item"><strong>FECHA:</strong> <span id="sumDate">-</span></div>
+            <hr>
+            <button class="btn-nav" onclick="nuevoReporte(); closeSavingModal();" style="background:#0056b3;">📋 NUEVO REPORTE</button>
+        </div>
+
+        <button id="btn-close-saving" class="btn-nav btn-secondary hidden" onclick="closeSavingModal()">CERRAR</button>
+    </div>
+</div>
+
+<script>
+/* Inspectorio - Réplica solo texto (HTML + Google Sheets)
+   Basada en js/app.js v27 de la versión ScriptCase (EO_4_0/form_auditoria).
+   Sin fotografías ni PDF: solo registra el texto del reporte en Google Sheets (Hoja1)
+   a través del Apps Script (Code.gs). "Exportar a MySQL" genera un .sql que crea los
+   reportes en la base de ScriptCase sin tocar sus fotos.
+   El payload guardado tiene exactamente la misma forma que el de ScriptCase (photos: []).
+*/
+(function () {
+    'use strict';
+
+    const CONFIG = window.INSPECTORIO_CONFIG || {};
+    const API_URL = String(CONFIG.API_URL || '').trim();
+    const API_CONFIGURADA = /^https:\/\/script\.google(usercontent)?\.com\//.test(API_URL);
+    const CLAVE_ACCESO = String(CONFIG.CLAVE_ACCESO || '');
+    const DEFAULT_CLIENT_NAME = 'Dish & Duer';
+
+    // Copia de catalogo_cliente (bd_aseg_calidad_confecciones) al 2026-11-03.
+    // El id es el mismo de MySQL; se guarda en header.clientId igual que en ScriptCase.
+    const CLIENTES = [
+        { id: '1', name: 'Allbirds' },
+        { id: '2', name: 'Am retail S.A.C.' },
+        { id: '3', name: 'Athleta' },
+        { id: '4', name: 'Banana Republic' },
+        { id: '6', name: 'Dish & Duer' },
+        { id: '7', name: 'Lacoste' },
+        { id: '8', name: 'Lululemon' },
+        { id: '9', name: 'RevTown' },
+        { id: '10', name: 'Skechers' },
+        { id: '11', name: 'Theory' }
+    ];
+
+    // Una celda de Google Sheets admite hasta 50.000 caracteres.
+    const PAYLOAD_MAX_CHARS = 49000;
+
+
+    const CHECKLIST_ITEMS = [
+        'Shipping Marks',
+        'Product Conformity Style',
+        'Product Conformity Material',
+        'Product Conformity Color',
+        'Workmanship / Appearance / Function (Section E)',
+        'Extended POM Check',
+        'Measurement',
+        'Packing & Assortment - Export carton packing',
+        'Packing & Assortment - Inner carton packing',
+        'Packing & Assortment - Product packaging',
+        'Packing & Assortment - Assortment (color/style/size)',
+        'Labeling',
+        'Printed Materials',
+        'Marking',
+        'On-site Tests - Barcode Presence Verification',
+        'Weight',
+        'Others',
+        'Program Specific Requierements',
+        'Inspection Conditions'
+    ];
+
+    const DEFECT_TYPES = [
+        'Untrimmed threads',
+        'Embellishment',
+        'Hole',
+        'Broken/skip stitch',
+        'Color shading',
+        'Puckering',
+        'Cleaness',
+        'Asymetrical',
+        'Wrong Hangtag',
+        'Assorment',
+        'Shipping Marks',
+        'Measurements',
+        'Foreign contamination',
+        'Others'
+    ];
+
+    const TEST_DEFINITIONS = [
+        {
+            description: 'Carton weight and dimension measurement',
+            sampleLabel: 'Sample Size (cartons)'
+        },
+        {
+            description: 'Color Evaluation',
+            sampleLabel: 'Sample Size (units)'
+        },
+        {
+            description: 'Metal detections test',
+            sampleLabel: 'Sample Size (units)'
+        },
+        {
+            description: 'Carton drop test',
+            sampleLabel: 'Sample Size (dimension)'
+        }
+    ];
+
+    // Inspection Nº del reporte abierto desde la búsqueda o la grilla ('' si es nuevo).
+    let inspeccionCargada = '';
+    let reportesCache = [];
+    let reportesListaCargada = false;
+    let sugerenciasTimer = null;
+    let clientesCache = [];
+    let clientesListaCargada = false;
+    let headerPanelCollapsed = false;
+
+    const CLIENT_ALIAS_MAP = {
+        'dish duer': 'Dish & Duer',
+        'dish doer': 'Dish & Duer',
+        'dish and duer': 'Dish & Duer',
+        'dish duer registrado': 'Dish & Duer',
+        'dish doer registrado': 'Dish & Duer',
+        'lish and doer': 'Dish & Duer',
+        'lish and doer registrado': 'Dish & Duer'
+    };
+
+    function el(id) {
+        return document.getElementById(id);
+    }
+
+    function q(selector, root) {
+        return (root || document).querySelector(selector);
+    }
+
+    function qa(selector, root) {
+        return Array.from((root || document).querySelectorAll(selector));
+    }
+
+    function value(id) {
+        const node = el(id);
+        if (!node) return '';
+
+        if (node.tagName === 'SELECT' && node.multiple) {
+            return Array.from(node.selectedOptions).map(o => o.value);
+        }
+
+        return (node.value || '').trim();
+    }
+
+    function setValue(id, val) {
+        const node = el(id);
+        if (!node) return;
+
+        if (node.tagName === 'SELECT' && node.multiple) {
+            const values = Array.isArray(val) ? val.map(String) : String(val || '').split(',').map(v => v.trim()).filter(Boolean);
+            Array.from(node.options).forEach(o => {
+                o.selected = values.includes(o.value) || values.includes(o.text);
+            });
+            return;
+        }
+
+        const str = (val === undefined || val === null) ? '' : String(val);
+        if (node.tagName === 'SELECT') {
+            let matched = false;
+            Array.from(node.options).forEach((o, i) => {
+                if (o.value === str || o.text === str) {
+                    node.selectedIndex = i;
+                    matched = true;
+                }
+            });
+            if (!matched && str === '') node.selectedIndex = 0;
+            return;
+        }
+
+        node.value = str;
+    }
+
+    function setText(id, txt) {
+        const node = el(id);
+        if (node) node.textContent = txt === undefined || txt === null ? '' : String(txt);
+    }
+
+    function setSearchStatus(message, color) {
+        const status = el('searchStatus');
+        if (!status) return;
+        status.textContent = message || '';
+        status.style.color = color || '#dc3545';
+        status.classList.toggle('hidden', !message);
+    }
+
+    
+    function toggleHeaderPanel(forceState) {
+        const header = el('appHeader');
+        const btn = el('btnToggleHeader');
+        if (!header) return;
+
+        const debeOcultar = (typeof forceState === 'boolean')
+            ? forceState
+            : !header.classList.contains('header-collapsed');
+
+        header.classList.toggle('header-collapsed', debeOcultar);
+        headerPanelCollapsed = debeOcultar;
+
+        if (btn) {
+            btn.textContent = debeOcultar ? '⬇️' : '⬆️';
+            btn.title = debeOcultar ? 'Mostrar encabezado' : 'Ocultar encabezado';
+            btn.setAttribute('aria-label', debeOcultar ? 'Mostrar encabezado' : 'Ocultar encabezado');
+            btn.setAttribute('aria-expanded', debeOcultar ? 'false' : 'true');
+        }
+    }
+
+
+    function closeHeaderActionMenu() {
+        const menu = el('headerActionsMenu');
+        const btn = el('btnHeaderActions');
+        if (menu) {
+            menu.classList.add('hidden');
+        }
+        if (btn) {
+            btn.setAttribute('aria-expanded', 'false');
+        }
+    }
+
+    function toggleHeaderActionMenu(event) {
+        if (event && event.stopPropagation) {
+            event.stopPropagation();
+        }
+
+        const menu = el('headerActionsMenu');
+        const btn = el('btnHeaderActions');
+        if (!menu) return;
+
+        const isHidden = menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', !isHidden);
+
+        if (btn) {
+            btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+        }
+
+        if (isHidden) {
+            ocultarSugerenciasBusqueda();
+        }
+    }
+
+    function isNearPageBottom() {
+        const doc = document.documentElement || document.body;
+        const scrollTop = window.pageYOffset || doc.scrollTop || 0;
+        const viewport = window.innerHeight || doc.clientHeight || 0;
+        const total = Math.max(
+            doc.scrollHeight || 0,
+            document.body ? document.body.scrollHeight : 0
+        );
+        return (scrollTop + viewport) >= (total - 160);
+    }
+
+    function updateScrollFloatButton() {
+        const btn = el('btnScrollFloat');
+        if (!btn) return;
+
+        const nearBottom = isNearPageBottom();
+        btn.textContent = nearBottom ? '⬆️' : '⬇️';
+        btn.title = nearBottom ? 'Ir arriba' : 'Ir al fondo';
+        btn.setAttribute('aria-label', nearBottom ? 'Ir arriba' : 'Ir al fondo');
+    }
+
+    function toggleScrollPosition() {
+        const doc = document.documentElement || document.body;
+        const targetTop = isNearPageBottom()
+            ? 0
+            : Math.max(doc.scrollHeight || 0, document.body ? document.body.scrollHeight : 0);
+
+        window.scrollTo({
+            top: targetTop,
+            behavior: 'smooth'
+        });
+
+        setTimeout(updateScrollFloatButton, 350);
+    }
+
+function showToast(message, isError) {
+        let toast = el('toastMessage');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'toastMessage';
+            document.body.appendChild(toast);
+        }
+
+        toast.textContent = message;
+        toast.className = isError ? 'toast toast-error' : 'toast toast-ok';
+        clearTimeout(window.__inspectorioToast);
+        window.__inspectorioToast = setTimeout(() => {
+            toast.className = 'toast';
+        }, 3500);
+    }
+
+    async function api(action, payload) {
+        if (!API_CONFIGURADA) {
+            throw new Error('Falta configurar la URL del Apps Script en index.html (INSPECTORIO_CONFIG.API_URL).');
+        }
+
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            // text/plain evita la consulta previa CORS (OPTIONS), que Apps Script no responde.
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(Object.assign({}, payload || {}, { action: action, clave: CLAVE_ACCESO })),
+            redirect: 'follow'
+        });
+
+        const text = await response.text();
+
+        try {
+            return JSON.parse(text);
+        } catch (err) {
+            const limpio = text.replace(/\s+/g, ' ').substring(0, 260);
+            if (/<html|<!doctype/i.test(text)) {
+                throw new Error('Google devolvió una página en vez de datos. Revise que el Apps Script esté implementado como aplicación web con acceso "Cualquier persona" y que la URL termine en /exec. Respuesta: ' + limpio);
+            }
+            throw new Error('La respuesta del Apps Script no es JSON válido: ' + limpio);
+        }
+    }
+
+    function escapeHtml(value) {
+        return String(value === undefined || value === null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function clientKey(value) {
+        return String(value || '')
+            .replace(/\s*\(registrado\)\s*/gi, ' ')
+            .replace(/&/g, ' and ')
+            .replace(/[^A-Za-z0-9]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .toLowerCase();
+    }
+
+    function normalizarNombreCliente(nombreCliente) {
+        const original = String(nombreCliente || '').trim();
+        if (!original) return '';
+
+        const key = clientKey(original);
+        return CLIENT_ALIAS_MAP[key] || original.replace(/\s*\(registrado\)\s*/gi, '').trim();
+    }
+
+    function buscarClienteCatalogo(nombreCliente) {
+        const normalizado = normalizarNombreCliente(nombreCliente);
+        if (!normalizado) return '';
+
+        const keyObjetivo = clientKey(normalizado);
+        const match = clientesCache.find(cliente => {
+            const nombre = String(cliente.name || cliente.clientName || '').trim();
+            return nombre && (nombre === normalizado || clientKey(nombre) === keyObjetivo);
+        });
+
+        return match ? String(match.name || match.clientName || '').trim() : normalizado;
+    }
+
+    function getSelectedClientId() {
+        const select = el('hdrClientName');
+        if (!select || !select.selectedOptions || !select.selectedOptions.length) return '';
+        return select.selectedOptions[0].getAttribute('data-client-id') || '';
+    }
+
+    function seleccionarCliente(nombreCliente) {
+        const select = el('hdrClientName');
+        if (!select) return;
+
+        const requerido = String(nombreCliente || '').trim() || DEFAULT_CLIENT_NAME;
+        const normalizado = buscarClienteCatalogo(requerido);
+        if (normalizado !== '') {
+            const existe = Array.from(select.options).some(option => option.value === normalizado || option.text === normalizado);
+            if (existe) {
+                setValue('hdrClientName', normalizado);
+                return;
+            }
+        }
+
+        setValue('hdrClientName', '');
+        if (String(requerido || '').trim() !== '' && clientesListaCargada) {
+            showToast('El cliente "' + String(requerido).replace(/\s*\(registrado\)\s*/gi, '').trim() + '" no existe en el catálogo. Seleccione un cliente válido.', true);
+        }
+    }
+
+    function renderizarClientes(nombrePreseleccionado) {
+        const select = el('hdrClientName');
+        if (!select) return;
+
+        const valorActual = String(nombrePreseleccionado || select.value || DEFAULT_CLIENT_NAME).trim();
+        const opciones = ['<option value="">Seleccione un cliente...</option>'];
+
+        clientesCache.forEach(cliente => {
+            const nombre = String(cliente.name || cliente.clientName || '').trim();
+            if (!nombre) return;
+            const idCliente = String(cliente.id || cliente.idCliente || '');
+            opciones.push(
+                '<option value="' + escapeHtml(nombre) + '" data-client-id="' + escapeHtml(idCliente) + '">' +
+                escapeHtml(nombre) +
+                '</option>'
+            );
+        });
+
+        select.innerHTML = opciones.join('');
+        seleccionarCliente(valorActual);
+    }
+
+    async function cargarClientes(nombrePreseleccionado) {
+        const select = el('hdrClientName');
+        if (!select) return;
+
+        // El catálogo va fijo en CLIENTES (no hay consulta a MySQL en esta réplica).
+        clientesCache = CLIENTES.slice();
+        clientesListaCargada = true;
+        renderizarClientes(nombrePreseleccionado || '');
+        return true;
+    }
+
+    function normalizarBusqueda(value) {
+        return String(value === undefined || value === null ? '' : value)
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim();
+    }
+
+    function soloDigitosBusqueda(value) {
+        return String(value === undefined || value === null ? '' : value).replace(/\D+/g, '');
+    }
+
+    function textoBusquedaReporte(item) {
+        return normalizarBusqueda([
+            item.numReporte,
+            item.fechaReporte,
+            item.cliente,
+            item.po,
+            item.colorName,
+            item.result,
+            item.fechaGuardado
+        ].join(' '));
+    }
+
+    function puntajeSugerenciaReporte(item, term) {
+        const termNorm = normalizarBusqueda(term);
+        const termDigits = soloDigitosBusqueda(term);
+        const numText = normalizarBusqueda(item.numReporte || '');
+        const numDigits = soloDigitosBusqueda(item.numReporte || '');
+        const texto = textoBusquedaReporte(item);
+
+        if (!termNorm && !termDigits) return 999;
+        if (numText === termNorm || (termDigits && numDigits === termDigits)) return 1;
+        if (termNorm && numText.startsWith(termNorm)) return 2;
+        if (termDigits && numDigits.startsWith(termDigits)) return 2;
+        if (termDigits.length >= 4 && numDigits.startsWith(termDigits.slice(0, 3))) return 3;
+        if (termNorm.length >= 4 && numText.startsWith(termNorm.slice(0, 3))) return 3;
+        if (texto.includes(termNorm)) return 4;
+        return 999;
+    }
+
+    function filtrarSugerenciasReportes(term) {
+        const termNorm = normalizarBusqueda(term);
+        const termDigits = soloDigitosBusqueda(term);
+        if (!termNorm && !termDigits) return [];
+
+        return reportesCache
+            .map(item => ({ item, score: puntajeSugerenciaReporte(item, term) }))
+            .filter(row => row.score < 999)
+            .sort((a, b) => a.score - b.score)
+            .slice(0, 12)
+            .map(row => row.item);
+    }
+
+    async function asegurarListaReportes() {
+        if (reportesListaCargada && reportesCache.length) return reportesCache;
+
+        const result = await api('listar_reportes');
+        if (result.success && Array.isArray(result.data)) {
+            reportesCache = result.data;
+            reportesListaCargada = true;
+        }
+
+        return reportesCache;
+    }
+
+    function ocultarSugerenciasBusqueda() {
+        const box = el('reportSearchSuggestions');
+        if (!box) return;
+        box.classList.add('hidden');
+        box.innerHTML = '';
+    }
+
+    function renderizarSugerenciasBusqueda(term) {
+        const box = el('reportSearchSuggestions');
+        if (!box) return;
+
+        const resultados = filtrarSugerenciasReportes(term);
+
+        if (!term || !term.trim()) {
+            ocultarSugerenciasBusqueda();
+            return;
+        }
+
+        if (!resultados.length) {
+            box.innerHTML = '<div class="search-suggestion-empty">Sin coincidencias guardadas.</div>';
+            box.classList.remove('hidden');
+            return;
+        }
+
+        box.innerHTML = resultados.map(item => {
+            const numero = escapeHtml(item.numReporte || '');
+            const cliente = escapeHtml(item.cliente || '');
+            const fecha = escapeHtml(item.fechaReporte || '');
+            const po = escapeHtml(item.po || '');
+            const color = escapeHtml(item.colorName || '');
+            const resultado = escapeHtml(item.result || '');
+
+            return `
+                <button type="button" class="search-suggestion-item" data-num-reporte="${numero}">
+                    <span class="search-suggestion-main">
+                        <span>${numero || 'Sin número'}</span>
+                        <span>${cliente}</span>
+                    </span>
+                    <span class="search-suggestion-sub">
+                        Fecha: ${fecha || '-'} · PO: ${po || '-'} · Color: ${color || '-'} · Resultado: ${resultado || '-'}
+                    </span>
+                </button>
+            `;
+        }).join('');
+
+        qa('.search-suggestion-item', box).forEach(btn => {
+            btn.addEventListener('mousedown', e => {
+                e.preventDefault();
+                seleccionarSugerenciaReporte(btn.dataset.numReporte || '');
+            });
+        });
+
+        box.classList.remove('hidden');
+    }
+
+    async function actualizarSugerenciasBusqueda() {
+        const input = el('inputBuscarReporte');
+        if (!input) return;
+
+        const term = input.value.trim();
+        if (!term) {
+            ocultarSugerenciasBusqueda();
+            return;
+        }
+
+        try {
+            await asegurarListaReportes();
+            renderizarSugerenciasBusqueda(term);
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    function programarSugerenciasBusqueda() {
+        clearTimeout(sugerenciasTimer);
+        sugerenciasTimer = setTimeout(actualizarSugerenciasBusqueda, 180);
+    }
+
+    function seleccionarSugerenciaReporte(numReporte) {
+        if (!numReporte) return;
+        setValue('inputBuscarReporte', numReporte);
+        ocultarSugerenciasBusqueda();
+        buscarReporte();
+    }
+
+    // Fecha local (toISOString usaría UTC y en Perú daría el día siguiente después de las 19:00).
+    function todayISO() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function goToModule(targetModuleId) {
+        qa('.app-module').forEach(item => item.classList.remove('active'));
+        const target = el(targetModuleId);
+        if (target) target.classList.add('active');
+        window.scrollTo(0, 0);
+    }
+
+    function renderChecklistModuleB(values) {
+        const container = el('checkListModuleB');
+        if (!container) return;
+
+        const map = new Map();
+        (values || []).forEach(item => map.set(String(item.item || ''), item.result || ''));
+
+        container.innerHTML = CHECKLIST_ITEMS.map((item, index) => {
+            const current = map.get(item) || 'PASS';
+            return `
+                <div class="check-item">
+                    <label>${index + 1}. ${escapeHtml(item)}</label>
+                    <select class="check-result" data-check-item="${escapeHtml(item)}">
+                        ${['PASS', 'FAIL', 'PENDING FOR CLIENT DECISION', 'N/A', 'REMARK']
+                            .map(opt => `<option value="${escapeHtml(opt)}" ${opt === current ? 'selected' : ''}>${escapeHtml(opt)}</option>`)
+                            .join('')}
+                    </select>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function checkPending() {
+        const val = value('resGlobal');
+        const box = el('boxPending');
+        if (!box) return;
+        box.classList.toggle('hidden', val !== 'PENDING');
+    }
+
+    function calculateRejectTotal() {
+        const workmanship = parseInt(value('workmanship'), 10) || 0;
+        const measurements = parseInt(value('measurements'), 10) || 0;
+        const onsite = parseInt(value('onsite'), 10) || 0;
+        setValue('totalReject', workmanship + measurements + onsite);
+    }
+
+    function addNextPO(data) {
+        const container = el('po-container');
+        if (!container) return;
+
+        const index = container.querySelectorAll('.po-block').length + 1;
+        const po = data || {};
+        const block = document.createElement('div');
+        block.className = 'po-block';
+        block.innerHTML = `
+            <div class="po-header">Registro de P.O. #${index}</div>
+            <div class="field"><label>P.O. Nº</label><input class="po-poNo" type="text" value="${escapeHtml(po.poNo || '')}" placeholder="Alfanumérico"></div>
+            <div class="field"><label>Item / Style / Product Nº</label><input class="po-itemStyleProductNo" type="text" value="${escapeHtml(po.itemStyleProductNo || '')}" placeholder="Alfanumérico"></div>
+            <div class="header-row">
+                <div class="field"><label>Order Qty Units</label><input class="po-orderQtyUnits" type="text" value="${escapeHtml(po.orderQtyUnits || '')}" placeholder="Alfanumérico"></div>
+                <div class="field"><label>Shipment Qty Units</label><input class="po-shipmentQtyUnits" type="text" value="${escapeHtml(po.shipmentQtyUnits || '')}" placeholder="Alfanumérico"></div>
+            </div>
+            <div class="field"><label>Shipment Qty Ctns</label><input class="po-shipmentQtyCtns" type="text" value="${escapeHtml(po.shipmentQtyCtns || '')}" placeholder="Alfanumérico"></div>
+            <div class="header-row">
+                <div class="field"><label>Units Packed in Cartons (Qty)</label><input class="po-unitsPackedQty" type="text" value="${escapeHtml(po.unitsPackedQty || '')}" placeholder="Alfanumérico"></div>
+                <div class="field"><label>Units Packed in Cartons (%)</label><input class="po-unitsPackedPercent" type="text" value="${escapeHtml(po.unitsPackedPercent || '')}" placeholder="Alfanumérico"></div>
+            </div>
+            <div class="field"><label>List of Export Carton Numbers Opened</label><textarea class="po-cartonNumbersOpened" rows="2" placeholder="Ej: 01-05-08-11-12">${escapeHtml(po.cartonNumbersOpened || '')}</textarea></div>
+            <button type="button" class="btn-inline-danger" onclick="removeDynamicBlock(this)">Eliminar P.O.</button>
+        `;
+        container.appendChild(block);
+    }
+
+    function removeDynamicBlock(button) {
+        const block = button.closest('.po-block, .defect-block');
+        if (block) {
+            block.remove();
+            renumberDynamicBlocks();
+        }
+    }
+
+    function renumberDynamicBlocks() {
+        qa('#po-container .po-block').forEach((block, index) => {
+            const header = q('.po-header', block);
+            if (header) header.textContent = `Registro de P.O. #${index + 1}`;
+        });
+
+        qa('#defects-container .defect-block').forEach((block, index) => {
+            const header = q('.block-header', block);
+            if (header) header.textContent = `Defecto #${index + 1}`;
+        });
+    }
+
+    function addNextDefect(data) {
+        const container = el('defects-container');
+        if (!container) return;
+
+        const index = container.querySelectorAll('.defect-block').length + 1;
+        const defect = data || {};
+        const block = document.createElement('div');
+        block.className = 'dynamic-block defect-block';
+
+        block.innerHTML = `
+            <div class="block-header">Defecto #${index}</div>
+            <div class="header-row">
+                <div class="field"><label>P.O. Nº</label><input class="defect-poNo" type="text" value="${escapeHtml(defect.poNo || '')}" placeholder="Alfanumérico"></div>
+                <div class="field"><label>Sample Size</label><input class="defect-sampleSize" type="text" value="${escapeHtml(defect.sampleSize || '')}" placeholder="Alfanumérico"></div>
+            </div>
+            <div class="field">
+                <label>Type of Defective</label>
+                <select class="defect-type">
+                    ${DEFECT_TYPES.map(t => `<option value="${escapeHtml(t)}" ${t === defect.type ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}
+                </select>
+            </div>
+            <div class="header-row">
+                <div class="field">
+                    <label>Weight</label>
+                    <select class="defect-weight">
+                        ${['Critical', 'Major', 'Minor'].map(w => `<option value="${w}" ${w === defect.weight ? 'selected' : ''}>${w}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Quantity</label>
+                    <input type="number" min="0" class="defect-qty" value="${escapeHtml(defect.quantity || '')}" placeholder="Cantidad" oninput="finalizeDefects(false)">
+                </div>
+            </div>
+            <button type="button" class="btn-inline-danger" onclick="removeDynamicBlock(this)">Eliminar Defecto</button>
+        `;
+
+        container.appendChild(block);
+    }
+
+    function finalizeDefects(showArea) {
+        if (showArea !== false) {
+            const area = el('results-area');
+            if (area) area.classList.remove('hidden');
+        }
+
+        let sumCrit = 0;
+        let sumMaj = 0;
+        let sumMin = 0;
+
+        qa('.defect-block').forEach(block => {
+            const weight = q('.defect-weight', block)?.value || '';
+            const qty = parseInt(q('.defect-qty', block)?.value || '0', 10) || 0;
+
+            if (weight === 'Critical') sumCrit += qty;
+            if (weight === 'Major') sumMaj += qty;
+            if (weight === 'Minor') sumMin += qty;
+        });
+
+        setText('resCrit', sumCrit);
+        setText('resMaj', sumMaj);
+        setText('resMin', sumMin);
+        setValue('totalResult', sumCrit + sumMaj + sumMin);
+        compareAcceptance();
+    }
+
+    function compareAcceptance() {
+        const resultTotal = parseInt(value('totalResult'), 10) || 0;
+        const acceptanceVal = parseInt(value('acceptanceLimit'), 10);
+        const verdictBox = el('verdictBox');
+
+        if (!verdictBox) return;
+
+        if (Number.isNaN(acceptanceVal)) {
+            verdictBox.textContent = 'ESPERANDO DATOS...';
+            verdictBox.className = 'verdict-box verdict-default';
+            return;
+        }
+
+        if (resultTotal > acceptanceVal) {
+            verdictBox.textContent = 'FAIL';
+            verdictBox.className = 'verdict-box verdict-fail';
+        } else {
+            verdictBox.textContent = 'PASS';
+            verdictBox.className = 'verdict-box verdict-pass';
+        }
+    }
+
+    function calculateResultF() {
+        const findings = value('findingsF');
+        const resultBox = el('resultBoxF');
+        if (!resultBox) return;
+
+        if (findings === 'Yes') {
+            resultBox.textContent = 'FAIL';
+            resultBox.className = 'verdict-box verdict-fail';
+        } else if (findings === 'No') {
+            resultBox.textContent = 'PASS';
+            resultBox.className = 'verdict-box verdict-pass';
+        } else {
+            resultBox.textContent = 'ESPERANDO SELECCIÓN...';
+            resultBox.className = 'verdict-box verdict-default';
+        }
+    }
+
+    function resultFromFindings(findings) {
+        if (findings === 'Yes') return 'FAIL';
+        if (findings === 'No') return 'PASS';
+        return 'PENDING';
+    }
+
+    function renderTests(values) {
+        const container = el('tests-container');
+        if (!container) return;
+
+        const current = Array.isArray(values) ? values : [];
+        container.innerHTML = TEST_DEFINITIONS.map((def, index) => {
+            const data = current[index] || {};
+            const result = data.result || resultFromFindings(data.findings || '');
+            const resultClass = result === 'FAIL' ? 'verdict-fail' : (result === 'PASS' ? 'verdict-pass' : 'verdict-default');
+            return `
+                <div class="test-section" data-test-index="${index}">
+                    <div class="field">
+                        <label>${index + 1}. Description</label>
+                        <input class="g-description" type="text" value="${escapeHtml(data.description || def.description)}" readonly>
+                    </div>
+                    <div class="field">
+                        <label>${escapeHtml(def.sampleLabel)}</label>
+                        <input class="g-sampleSize" type="text" value="${escapeHtml(data.sampleSize || '')}" placeholder="Alfanumérico">
+                    </div>
+                    <div class="header-row">
+                        <div class="field">
+                            <label>Test performed with factory equip.?</label>
+                            <select class="g-factoryEquipment">
+                                ${['Yes', 'No', 'N/A'].map(v => `<option value="${v}" ${v === data.factoryEquipment ? 'selected' : ''}>${v}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>Calibration label available?</label>
+                            <select class="g-calibrationLabel">
+                                ${['Yes', 'No', 'N/A'].map(v => `<option value="${v}" ${v === data.calibrationLabel ? 'selected' : ''}>${v}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Findings</label>
+                        <select class="g-findings" onchange="updateResult(this)">
+                            <option value="" ${!data.findings ? 'selected' : ''} disabled>Seleccione...</option>
+                            <option value="Yes" ${data.findings === 'Yes' ? 'selected' : ''}>Yes (Issues Found)</option>
+                            <option value="No" ${data.findings === 'No' ? 'selected' : ''}>No (Pass)</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Comments</label>
+                        <textarea class="g-comments" rows="2" placeholder="Comentarios alfanuméricos">${escapeHtml(data.comments || '')}</textarea>
+                    </div>
+                    <div class="verdict-box ${resultClass} g-result">RESULT: ${escapeHtml(result)}</div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function updateResult(selectElement) {
+        const section = selectElement.closest('.test-section');
+        if (!section) return;
+
+        const verdict = q('.g-result', section);
+        const result = resultFromFindings(selectElement.value);
+        verdict.textContent = 'RESULT: ' + result;
+        verdict.className = 'verdict-box g-result ' + (result === 'FAIL' ? 'verdict-fail' : (result === 'PASS' ? 'verdict-pass' : 'verdict-default'));
+    }
+
+
+    function collectPoRecords() {
+        return qa('#po-container .po-block').map(block => ({
+            poNo: q('.po-poNo', block)?.value.trim() || '',
+            itemStyleProductNo: q('.po-itemStyleProductNo', block)?.value.trim() || '',
+            orderQtyUnits: q('.po-orderQtyUnits', block)?.value.trim() || '',
+            shipmentQtyUnits: q('.po-shipmentQtyUnits', block)?.value.trim() || '',
+            shipmentQtyCtns: q('.po-shipmentQtyCtns', block)?.value.trim() || '',
+            unitsPackedQty: q('.po-unitsPackedQty', block)?.value.trim() || '',
+            unitsPackedPercent: q('.po-unitsPackedPercent', block)?.value.trim() || '',
+            cartonNumbersOpened: q('.po-cartonNumbersOpened', block)?.value.trim() || ''
+        }));
+    }
+
+    function collectDefects() {
+        return qa('#defects-container .defect-block').map(block => ({
+            poNo: q('.defect-poNo', block)?.value.trim() || '',
+            sampleSize: q('.defect-sampleSize', block)?.value.trim() || '',
+            type: q('.defect-type', block)?.value || '',
+            weight: q('.defect-weight', block)?.value || '',
+            quantity: parseInt(q('.defect-qty', block)?.value || '0', 10) || 0
+        }));
+    }
+
+    function collectChecklist() {
+        return qa('#checkListModuleB .check-result').map(select => ({
+            item: select.dataset.checkItem || '',
+            result: select.value || ''
+        }));
+    }
+
+    function collectTests() {
+        return qa('#tests-container .test-section').map(section => {
+            const findings = q('.g-findings', section)?.value || '';
+            return {
+                description: q('.g-description', section)?.value.trim() || '',
+                sampleSize: q('.g-sampleSize', section)?.value.trim() || '',
+                factoryEquipment: q('.g-factoryEquipment', section)?.value || '',
+                calibrationLabel: q('.g-calibrationLabel', section)?.value || '',
+                findings,
+                result: resultFromFindings(findings),
+                comments: q('.g-comments', section)?.value.trim() || ''
+            };
+        });
+    }
+
+    function collectReportData() {
+        calculateRejectTotal();
+        finalizeDefects(false);
+        calculateResultF();
+
+        const header = {
+            clientName: normalizarNombreCliente(value('hdrClientName')),
+            clientId: getSelectedClientId(),
+            inspectionNo: value('hdrInspNum'),
+            reportDate: value('hdrReportDate')
+        };
+
+        const moduleA = {
+            vendorSupplierName: value('a_vendor_supplier'),
+            mmsVendorCode: value('a_mms_vendor_code'),
+            factoryName: value('a_factory_name'),
+            styleNo: value('a_style_no'),
+            fabricMillName: value('a_fabric_mill_name'),
+            mainFabricArticleNo: value('a_main_fabric_article_no'),
+            brand: value('a_brand'),
+            inspectionDate: value('a_inspection_date'),
+            inspectionLocation: value('a_inspection_location'),
+            seasonYear: value('a_season_year'),
+            poNo: value('a_po_no'),
+            colorDesc: value('a_color_desc'),
+            colorCode: value('a_color_code'),
+            countryOrigin: value('a_country_origin'),
+            protocolNo: value('a_protocol_no'),
+            shipDate: value('a_ship_date'),
+            inspectorName: value('a_inspector_name'),
+            servicePerformed: value('a_service_performed'),
+            countryDistribution: value('a_country_distribution')
+        };
+
+        const moduleB = {
+            overallResult: value('resGlobal'),
+            pendingReason: value('b_pending_reason'),
+            checklist: collectChecklist()
+        };
+
+        const moduleC = {
+            workmanshipDefectives: parseInt(value('workmanship'), 10) || 0,
+            measurementsDefectives: parseInt(value('measurements'), 10) || 0,
+            onsiteDefectives: parseInt(value('onsite'), 10) || 0,
+            totalReject: parseInt(value('totalReject'), 10) || 0,
+            remarks: value('c_remarks')
+        };
+
+        const moduleD = {
+            poRecords: collectPoRecords()
+        };
+
+        const moduleE = {
+            inspectionStandard: value('e_inspection_standard'),
+            inspectionLevel: value('e_inspection_level'),
+            samplingPlan: value('e_sampling_plan'),
+            aqlCritical: value('e_aql_critical'),
+            aqlMajor: value('e_aql_major'),
+            aqlMinor: value('e_aql_minor'),
+            sampleSize: value('e_sample_size'),
+            defects: collectDefects(),
+            totals: {
+                critical: parseInt(el('resCrit')?.textContent || '0', 10) || 0,
+                major: parseInt(el('resMaj')?.textContent || '0', 10) || 0,
+                minor: parseInt(el('resMin')?.textContent || '0', 10) || 0,
+                total: parseInt(value('totalResult'), 10) || 0
+            },
+            acceptanceLimit: value('acceptanceLimit'),
+            verdict: el('verdictBox')?.textContent.trim() || ''
+        };
+
+        const moduleF = {
+            description: value('f_description'),
+            sampleSize: value('f_sample_size'),
+            calibrationLabel: value('f_calibration'),
+            findings: value('findingsF'),
+            result: el('resultBoxF')?.textContent.trim() || ''
+        };
+
+        const moduleG = {
+            tests: collectTests()
+        };
+
+        const moduleH = {
+            finalComments: value('finalComments')
+        };
+
+        // idReporte queda null: el id real lo asigna MySQL al importar.
+        return {
+            idReporte: null,
+            header,
+            moduleA,
+            moduleB,
+            moduleC,
+            moduleD,
+            moduleE,
+            moduleF,
+            moduleG,
+            moduleH,
+            photos: [],
+            savedAtClient: new Date().toISOString()
+        };
+    }
+
+    function applyReportData(data) {
+        const payload = data || {};
+        const header = payload.header || {};
+        const moduleA = payload.moduleA || {};
+        const moduleB = payload.moduleB || {};
+        const moduleC = payload.moduleC || {};
+        const moduleD = payload.moduleD || {};
+        const moduleE = payload.moduleE || {};
+        const moduleF = payload.moduleF || {};
+        const moduleG = payload.moduleG || {};
+        const moduleH = payload.moduleH || {};
+
+        resetForm(false);
+
+        const clienteReporte = normalizarNombreCliente(header.clientName || '');
+        if (clientesListaCargada) {
+            seleccionarCliente(clienteReporte);
+        } else {
+            cargarClientes(clienteReporte);
+        }
+        setValue('hdrInspNum', header.inspectionNo || '');
+        setValue('hdrReportDate', header.reportDate || '');
+
+        setValue('a_vendor_supplier', moduleA.vendorSupplierName);
+        setValue('a_mms_vendor_code', moduleA.mmsVendorCode);
+        setValue('a_factory_name', moduleA.factoryName);
+        setValue('a_style_no', moduleA.styleNo);
+        setValue('a_fabric_mill_name', moduleA.fabricMillName);
+        setValue('a_main_fabric_article_no', moduleA.mainFabricArticleNo);
+        setValue('a_brand', moduleA.brand);
+        setValue('a_inspection_date', moduleA.inspectionDate);
+        setValue('a_inspection_location', moduleA.inspectionLocation);
+        setValue('a_season_year', moduleA.seasonYear);
+        setValue('a_po_no', moduleA.poNo);
+        setValue('a_color_desc', moduleA.colorDesc);
+        setValue('a_color_code', moduleA.colorCode);
+        setValue('a_country_origin', moduleA.countryOrigin);
+        setValue('a_protocol_no', moduleA.protocolNo);
+        setValue('a_ship_date', moduleA.shipDate);
+        setValue('a_inspector_name', moduleA.inspectorName);
+        setValue('a_service_performed', moduleA.servicePerformed);
+        setValue('a_country_distribution', moduleA.countryDistribution || []);
+
+        setValue('resGlobal', moduleB.overallResult);
+        setValue('b_pending_reason', moduleB.pendingReason);
+        renderChecklistModuleB(moduleB.checklist || []);
+        checkPending();
+
+        setValue('workmanship', moduleC.workmanshipDefectives || 0);
+        setValue('measurements', moduleC.measurementsDefectives || 0);
+        setValue('onsite', moduleC.onsiteDefectives || 0);
+        setValue('totalReject', moduleC.totalReject || 0);
+        setValue('c_remarks', moduleC.remarks || '');
+
+        const poContainer = el('po-container');
+        if (poContainer) poContainer.innerHTML = '';
+        const poRecords = Array.isArray(moduleD.poRecords) && moduleD.poRecords.length ? moduleD.poRecords : [{}];
+        poRecords.forEach(po => addNextPO(po));
+
+        setValue('e_inspection_standard', moduleE.inspectionStandard || 'ANSI/ASQ Z1.4 (formerly known as MIL-STD-105E)');
+        setValue('e_inspection_level', moduleE.inspectionLevel);
+        setValue('e_sampling_plan', moduleE.samplingPlan);
+        setValue('e_aql_critical', moduleE.aqlCritical || 'Not allowed');
+        setValue('e_aql_major', moduleE.aqlMajor);
+        setValue('e_aql_minor', moduleE.aqlMinor);
+        setValue('e_sample_size', moduleE.sampleSize || '');
+        setValue('acceptanceLimit', moduleE.acceptanceLimit || '');
+
+        const defectsContainer = el('defects-container');
+        if (defectsContainer) defectsContainer.innerHTML = '';
+        const defects = Array.isArray(moduleE.defects) && moduleE.defects.length ? moduleE.defects : [{}];
+        defects.forEach(defect => addNextDefect(defect));
+
+        const area = el('results-area');
+        if (area) area.classList.toggle('hidden', !moduleE.totals);
+        finalizeDefects(false);
+
+        setValue('f_sample_size', moduleF.sampleSize || '');
+        setValue('f_calibration', moduleF.calibrationLabel || '');
+        setValue('findingsF', moduleF.findings || '');
+        calculateResultF();
+
+        renderTests(moduleG.tests || []);
+
+        setValue('finalComments', moduleH.finalComments || '');
+
+        goToModule('moduleA');
+    }
+
+    async function guardarReporte() {
+        const payload = collectReportData();
+
+        if (!payload.header.inspectionNo) {
+            showToast('Ingrese el Inspection Nº antes de guardar.', true);
+            goToModule('moduleA');
+            el('hdrInspNum')?.focus();
+            return;
+        }
+
+        const largo = JSON.stringify(payload).length;
+        if (largo > PAYLOAD_MAX_CHARS) {
+            showToast(`El reporte supera el tamaño que admite una celda de Google Sheets (${largo} caracteres). Acorte comentarios u observaciones.`, true);
+            return;
+        }
+
+        showSavingModal('Guardando...', 'Guardando datos del reporte en Google Sheets.');
+
+        try {
+            let result = await api('guardar_reporte', { payload, inspeccionCargada });
+
+            // Igual que en ScriptCase, el Inspection Nº identifica al reporte. Si ya existe otro
+            // reporte con ese número (y no es el que se abrió), se pide confirmación antes de reemplazarlo.
+            if (!result.success && result.existe) {
+                if (!confirm(`Ya existe un reporte guardado con Inspection Nº "${payload.header.inspectionNo}". ¿Desea reemplazarlo con los datos actuales?`)) {
+                    closeSavingModal();
+                    return;
+                }
+                result = await api('guardar_reporte', { payload, inspeccionCargada, confirmarReemplazo: true });
+            }
+
+            if (!result.success) {
+                throw new Error(result.error || 'Error desconocido al guardar.');
+            }
+
+            inspeccionCargada = payload.header.inspectionNo;
+            reportesListaCargada = false;
+
+            showSavingSuccess(result);
+            showFinalSummary(payload);
+            showToast('Reporte guardado correctamente.');
+        } catch (err) {
+            console.error(err);
+            updateSavingProgress('Error al guardar', err.message, true);
+            showToast(err.message, true);
+        }
+    }
+
+    async function buscarReporte() {
+        ocultarSugerenciasBusqueda();
+        const numReporte = value('inputBuscarReporte') || value('hdrInspNum');
+
+        if (!numReporte) {
+            setSearchStatus('Ingrese un Nº de Reporte para buscar.');
+            return;
+        }
+
+        setSearchStatus('Buscando reporte guardado...', '#0056b3');
+
+        try {
+            const result = await api('obtener_reporte', { inspectionNo: numReporte });
+            if (!result.success) {
+                setSearchStatus(result.error || 'No se encontró el reporte.', '#dc3545');
+                showToast(result.error || 'No se encontró el reporte.', true);
+                return;
+            }
+
+            applyReportData(result.data);
+            inspeccionCargada = String(result.data?.header?.inspectionNo || numReporte).trim();
+            setSearchStatus('Reporte cargado correctamente.', '#28a745');
+        } catch (err) {
+            console.error(err);
+            setSearchStatus('Error de conexión: ' + err.message, '#dc3545');
+        }
+    }
+
+    function resetForm(keepDates) {
+        setSearchStatus('');
+        inspeccionCargada = '';
+
+        qa('input:not([readonly]), textarea').forEach(input => {
+            if (input.type === 'file') input.value = '';
+            else input.value = '';
+        });
+
+        qa('select').forEach(select => {
+            Array.from(select.options).forEach(o => o.selected = false);
+            if (select.options.length) select.selectedIndex = 0;
+        });
+
+        seleccionarCliente(DEFAULT_CLIENT_NAME);
+        if (!keepDates) setValue('hdrReportDate', todayISO());
+        setValue('workmanship', 0);
+        setValue('measurements', 0);
+        setValue('onsite', 0);
+        setValue('totalReject', 0);
+        setValue('totalResult', 0);
+        setText('resCrit', 0);
+        setText('resMaj', 0);
+        setText('resMin', 0);
+
+        renderChecklistModuleB();
+        checkPending();
+
+        const poContainer = el('po-container');
+        if (poContainer) {
+            poContainer.innerHTML = '';
+            addNextPO();
+        }
+
+        const defectsContainer = el('defects-container');
+        if (defectsContainer) {
+            defectsContainer.innerHTML = '';
+            addNextDefect();
+        }
+
+        const resultArea = el('results-area');
+        if (resultArea) resultArea.classList.add('hidden');
+        const verdict = el('verdictBox');
+        if (verdict) {
+            verdict.textContent = 'ESPERANDO DATOS...';
+            verdict.className = 'verdict-box verdict-default';
+        }
+
+        const resultBoxF = el('resultBoxF');
+        if (resultBoxF) {
+            resultBoxF.textContent = 'ESPERANDO SELECCIÓN...';
+            resultBoxF.className = 'verdict-box verdict-default';
+        }
+
+        renderTests();
+
+        const finalPanel = el('finalSummaryPanel');
+        if (finalPanel) finalPanel.classList.add('hidden');
+        const btnNuevo = el('btn-nuevo-reporte');
+        if (btnNuevo) btnNuevo.classList.add('hidden');
+
+        goToModule('moduleA');
+    }
+
+    function nuevoReporte(confirmar) {
+        if (confirmar && !confirm('¿Está seguro de limpiar todos los datos actuales?')) return;
+        resetForm(false);
+        showToast('Formulario limpio. Listo para un nuevo reporte.');
+    }
+
+    function showFinalSummary(payload) {
+        const panel = el('finalSummaryPanel');
+        if (!panel) return;
+
+        setText('finalDate', payload.header.reportDate || todayISO());
+        setText('finalClient', normalizarNombreCliente(payload.header.clientName || ''));
+
+        const comments = payload.moduleH?.finalComments || '';
+        const commentsBox = el('finalCommentsDisplay');
+        if (commentsBox) commentsBox.classList.toggle('hidden', !comments);
+        setText('finalCommentsText', comments);
+
+        panel.classList.remove('hidden');
+        el('btn-nuevo-reporte')?.classList.remove('hidden');
+    }
+
+    async function mostrarModalReportes(forzarCarga) {
+        const modal = el('modalReportes');
+        const status = el('modalReportesStatus');
+        const tableBody = el('modalReportesTableBody');
+        const filtro = el('modalReporteFiltro');
+
+        if (!modal || !status || !tableBody) return;
+
+        modal.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+
+        if (reportesCache.length && !forzarCarga) {
+            status.textContent = `Mostrando ${reportesCache.length} registros guardados.`;
+            renderizarTablaReportes(reportesCache);
+        } else {
+            status.textContent = 'Cargando datos guardados...';
+            tableBody.innerHTML = '';
+        }
+
+        try {
+            const result = await api('listar_reportes');
+            if (!result.success) throw new Error(result.error || 'No se pudo listar reportes.');
+
+            reportesCache = Array.isArray(result.data) ? result.data : [];
+            reportesListaCargada = true;
+            status.textContent = `Registros: ${reportesCache.length}. Use el filtro para buscar.`;
+            renderizarTablaReportes(reportesCache);
+        } catch (err) {
+            status.textContent = 'Error: ' + err.message;
+        }
+
+        filtro.value = '';
+        filtro.oninput = function () {
+            const term = this.value.trim().toLowerCase();
+            qa('#modalReportesTableBody tr').forEach(row => {
+                row.style.display = !term || row.textContent.toLowerCase().includes(term) ? '' : 'none';
+            });
+        };
+    }
+
+    function renderizarTablaReportes(datos) {
+        const tableBody = el('modalReportesTableBody');
+        if (!tableBody) return;
+
+        // El Inspection Nº va en data-num para no romper el onclick con comillas o símbolos.
+        tableBody.innerHTML = datos.map(item => {
+            const num = escapeHtml(item.numReporte || '');
+            const exportado = item.pendiente
+                ? `<span class="badge-export no">${item.fechaExportado ? 'Modificado' : 'Pendiente'}</span>`
+                : `<span class="badge-export si">${escapeHtml(item.fechaExportado || '')}</span>`;
+            return `
+                <tr>
+                    <td data-label="Fecha Reporte">${escapeHtml(item.fechaReporte || '')}</td>
+                    <td data-label="N° Reporte">${num}</td>
+                    <td data-label="Cliente">${escapeHtml(item.cliente || '')}</td>
+                    <td data-label="Exportado">${exportado}</td>
+                    <td data-label="Acciones" class="actions-cell">
+                        <button class="btn-table" data-num="${num}" onclick="cargarReporteDesdeTabla(this.dataset.num)" title="Abrir reporte">Abrir</button>
+                        <button class="btn-delete-report" data-num="${num}" onclick="eliminarReporteUI(this.dataset.num)" title="Eliminar reporte">🗑️</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    async function cargarReporteDesdeTabla(numReporte) {
+        cerrarModalReportes();
+        setValue('inputBuscarReporte', numReporte);
+        await buscarReporte();
+    }
+
+    async function eliminarReporteUI(numReporte) {
+        if (!numReporte) return;
+
+        if (!confirm(`¿Está seguro de eliminar el reporte "${numReporte}" de Google Sheets? No afecta a lo ya importado en MySQL.`)) return;
+
+        try {
+            const result = await api('eliminar_reporte', { inspectionNo: numReporte });
+            if (!result.success) throw new Error(result.error || 'No se pudo eliminar.');
+
+            reportesCache = reportesCache.filter(r => String(r.numReporte) !== String(numReporte));
+            renderizarTablaReportes(reportesCache);
+            showToast('Reporte eliminado correctamente.');
+        } catch (err) {
+            showToast(err.message, true);
+        }
+    }
+
+    /* =====================================================================
+     * Exportar a MySQL
+     * Genera un .sql para la base de ScriptCase (bd_aseg_calidad_confecciones).
+     * Replica lo que hace guardar_reporte del PHP: fila en ins_reportes con el
+     * payload_json y las tablas ins_reporte_checklist / pos / defectos / tests.
+     * Nunca borra filas de ins_reportes ni toca ins_reporte_fotos.
+     * ===================================================================== */
+    let exportReportes = [];
+
+    function reportesParaExportar() {
+        const alcance = value('exportAlcance');
+        if (alcance === 'todos') return exportReportes;
+        if (alcance === 'fecha') {
+            const desde = value('exportDesde');
+            const hasta = value('exportHasta');
+            return exportReportes.filter(r => {
+                const f = r.fechaReporte || '';
+                return (!desde || f >= desde) && (!hasta || f <= hasta);
+            });
+        }
+        return exportReportes.filter(r => r.pendiente);
+    }
+
+    function actualizarResumenExportar() {
+        el('exportFechas')?.classList.toggle('hidden', value('exportAlcance') !== 'fecha');
+        const lista = reportesParaExportar();
+        const resumen = el('exportResumen');
+        if (resumen) {
+            resumen.textContent = lista.length
+                ? `${lista.length} reporte(s) para exportar: ${lista.map(r => r.numReporte).join(', ')}`
+                : 'No hay reportes para exportar con este filtro.';
+        }
+        const btn = el('btnDescargarSql');
+        if (btn) btn.disabled = !lista.length;
+    }
+
+    async function mostrarModalExportar() {
+        const modal = el('modalExportar');
+        if (!modal) return;
+
+        modal.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+        setText('exportResumen', 'Cargando reportes desde Google Sheets...');
+        const btn = el('btnDescargarSql');
+        if (btn) btn.disabled = true;
+
+        try {
+            const result = await api('exportar_reportes');
+            if (!result.success) throw new Error(result.error || 'No se pudieron leer los reportes.');
+            exportReportes = Array.isArray(result.data) ? result.data : [];
+            actualizarResumenExportar();
+        } catch (err) {
+            setText('exportResumen', 'Error: ' + err.message);
+        }
+    }
+
+    function cerrarModalExportar() {
+        el('modalExportar')?.classList.add('hidden');
+        document.body.classList.remove('modal-open');
+    }
+
+    // Mismo escape que insp_sql_required() del PHP de ScriptCase.
+    function sqlTexto(val) {
+        const str = String(val === undefined || val === null ? '' : val).replace(/\0/g, '').trim();
+        return "'" + str.replace(/\\/g, '\\\\').replace(/'/g, "''") + "'";
+    }
+
+    // Igual que insp_sql(): texto vacío se guarda como NULL.
+    function sqlTextoONull(val) {
+        const str = String(val === undefined || val === null ? '' : val).trim();
+        return str === '' ? 'NULL' : sqlTexto(str);
+    }
+
+    function sqlEntero(val) {
+        const n = parseInt(val, 10);
+        return Number.isFinite(n) ? String(n) : '0';
+    }
+
+    function sqlFecha(val) {
+        const str = String(val || '').trim();
+        return /^\d{4}-\d{2}-\d{2}$/.test(str) ? `'${str}'` : 'NULL';
+    }
+
+    function sqlFechaHora(val) {
+        const str = String(val || '').trim();
+        return /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(str) ? `'${str}'` : 'NOW()';
+    }
+
+    function sqlDeReporte(reg) {
+        const payload = JSON.parse(reg.payloadJson);
+        const header = payload.header || {};
+        const inspectionNo = String(header.inspectionNo || reg.numReporte || '').trim();
+        const clientName = normalizarNombreCliente(header.clientName || '') || DEFAULT_CLIENT_NAME;
+        header.clientName = clientName;
+        payload.header = header;
+        payload.idReporte = null;
+        payload.photos = [];
+
+        const firstPo = String(payload.moduleA?.poNo || '').trim() || String(payload.moduleD?.poRecords?.[0]?.poNo || '').trim();
+        const filtro = 'WHERE @escribir = 1';
+        const lineas = [];
+
+        lineas.push(`-- ---------------------------------------------------------------`);
+        lineas.push(`-- Reporte ${inspectionNo.replace(/[\r\n]+/g, ' ')} (fila ${reg.fila} de Hoja1)`);
+        lineas.push(`SET @id = NULL;`);
+        lineas.push(`SELECT id_reporte INTO @id FROM ins_reportes WHERE inspection_no = ${sqlTexto(inspectionNo)} LIMIT 1;`);
+        lineas.push(`SET @nuevo = (@id IS NULL);`);
+        lineas.push(`SET @escribir = (@nuevo OR @actualizar_existentes = 1);`);
+        lineas.push(
+            `INSERT INTO ins_reportes (inspection_no, client_name, report_date, overall_result, first_po, first_color_desc, reject_goods_qty, payload_json, activo, fecha_creacion, fecha_guardado, usuario_guardado)\n` +
+            `SELECT ${sqlTexto(inspectionNo)}, ${sqlTextoONull(clientName)}, ${sqlFecha(header.reportDate)}, ${sqlTextoONull(payload.moduleB?.overallResult)}, ` +
+            `${sqlTextoONull(firstPo)}, ${sqlTextoONull(payload.moduleA?.colorDesc)}, ${sqlEntero(payload.moduleC?.totalReject)}, ` +
+            `${sqlTexto(JSON.stringify(payload))}, 1, ${sqlFechaHora(reg.fechaCreacion)}, ${sqlFechaHora(reg.fechaGuardado)}, 'replica_sheets'\n` +
+            `FROM DUAL WHERE @nuevo;`
+        );
+        lineas.push(`SET @id = IF(@nuevo, LAST_INSERT_ID(), @id);`);
+        lineas.push(
+            `UPDATE ins_reportes SET client_name = ${sqlTextoONull(clientName)}, report_date = ${sqlFecha(header.reportDate)}, ` +
+            `overall_result = ${sqlTextoONull(payload.moduleB?.overallResult)}, first_po = ${sqlTextoONull(firstPo)}, ` +
+            `first_color_desc = ${sqlTextoONull(payload.moduleA?.colorDesc)}, reject_goods_qty = ${sqlEntero(payload.moduleC?.totalReject)}, ` +
+            `payload_json = ${sqlTexto(JSON.stringify(payload))}, fecha_guardado = NOW(), activo = 1, usuario_guardado = 'replica_sheets'\n` +
+            `WHERE id_reporte = @id AND @escribir = 1 AND @nuevo = 0;`
+        );
+
+        ['ins_reporte_checklist', 'ins_reporte_pos', 'ins_reporte_defectos', 'ins_reporte_tests'].forEach(tabla => {
+            lineas.push(`DELETE FROM ${tabla} WHERE id_reporte = @id AND @escribir = 1;`);
+        });
+
+        (payload.moduleB?.checklist || []).forEach((item, i) => {
+            lineas.push(`INSERT INTO ins_reporte_checklist (id_reporte, orden, item, resultado) SELECT @id, ${i + 1}, ${sqlTextoONull(item.item)}, ${sqlTextoONull(item.result)} FROM DUAL ${filtro};`);
+        });
+
+        (payload.moduleD?.poRecords || []).forEach((po, i) => {
+            lineas.push(
+                `INSERT INTO ins_reporte_pos (id_reporte, orden, po_no, item_style_product_no, order_qty_units, shipment_qty_units, shipment_qty_ctns, units_packed_qty, units_packed_percent, carton_numbers_opened) ` +
+                `SELECT @id, ${i + 1}, ${sqlTextoONull(po.poNo)}, ${sqlTextoONull(po.itemStyleProductNo)}, ${sqlTextoONull(po.orderQtyUnits)}, ${sqlTextoONull(po.shipmentQtyUnits)}, ` +
+                `${sqlTextoONull(po.shipmentQtyCtns)}, ${sqlTextoONull(po.unitsPackedQty)}, ${sqlTextoONull(po.unitsPackedPercent)}, ${sqlTextoONull(po.cartonNumbersOpened)} FROM DUAL ${filtro};`
+            );
+        });
+
+        (payload.moduleE?.defects || []).forEach((d, i) => {
+            lineas.push(
+                `INSERT INTO ins_reporte_defectos (id_reporte, orden, po_no, sample_size, defective_type, weight, quantity) ` +
+                `SELECT @id, ${i + 1}, ${sqlTextoONull(d.poNo)}, ${sqlTextoONull(d.sampleSize)}, ${sqlTextoONull(d.type)}, ${sqlTextoONull(d.weight)}, ${sqlEntero(d.quantity)} FROM DUAL ${filtro};`
+            );
+        });
+
+        (payload.moduleG?.tests || []).forEach((t, i) => {
+            lineas.push(
+                `INSERT INTO ins_reporte_tests (id_reporte, orden, description, sample_size, factory_equipment, calibration_label, findings, result, comments) ` +
+                `SELECT @id, ${i + 1}, ${sqlTextoONull(t.description)}, ${sqlTextoONull(t.sampleSize)}, ${sqlTextoONull(t.factoryEquipment)}, ` +
+                `${sqlTextoONull(t.calibrationLabel)}, ${sqlTextoONull(t.findings)}, ${sqlTextoONull(t.result)}, ${sqlTextoONull(t.comments)} FROM DUAL ${filtro};`
+            );
+        });
+
+        lineas.push(`INSERT INTO tmp_import_sheets VALUES (${sqlTexto(inspectionNo)}, @id, IF(@nuevo, 'CREADO', IF(@escribir, 'ACTUALIZADO (fotos intactas)', 'OMITIDO: ya existia')));`);
+        return lineas.join('\n');
+    }
+
+    function construirSql(lista, actualizar) {
+        const ahora = new Date();
+        const cabecera = [
+            '-- =====================================================================',
+            '-- Inspectorio · Exportación desde Google Sheets (réplica solo texto)',
+            `-- Generado: ${ahora.toLocaleString('es-PE')}`,
+            `-- Reportes: ${lista.length} (${lista.map(r => r.numReporte).join(', ')})`,
+            '--',
+            '-- Ejecutar en la base de la aplicación ScriptCase (bd_aseg_calidad_confecciones).',
+            '-- * Reporte nuevo: se crea con todo su texto (sin fotos).',
+            '-- * Reporte que ya existe: se omite, salvo que @actualizar_existentes = 1;',
+            '--   en ese caso se reemplaza su texto y sus fotos NO se tocan.',
+            '-- * Nunca borra filas de ins_reportes ni de ins_reporte_fotos.',
+            '-- =====================================================================',
+            '',
+            'SET NAMES utf8mb4;',
+            `SET @actualizar_existentes = ${actualizar ? 1 : 0};`,
+            'DROP TEMPORARY TABLE IF EXISTS tmp_import_sheets;',
+            'CREATE TEMPORARY TABLE tmp_import_sheets (inspection_no VARCHAR(80), id_reporte BIGINT, resultado VARCHAR(60));',
+            'START TRANSACTION;',
+            ''
+        ];
+        const pie = [
+            '',
+            '',
+            'COMMIT;',
+            '',
+            '-- Resumen de lo importado',
+            'SELECT * FROM tmp_import_sheets;',
+            'DROP TEMPORARY TABLE IF EXISTS tmp_import_sheets;',
+            ''
+        ];
+        return cabecera.join('\n') + lista.map(sqlDeReporte).join('\n\n') + pie.join('\n');
+    }
+
+    async function descargarSql() {
+        const lista = reportesParaExportar();
+        if (!lista.length) {
+            showToast('No hay reportes para exportar con este filtro.', true);
+            return;
+        }
+
+        let sql;
+        try {
+            sql = construirSql(lista, el('exportActualizar')?.checked);
+        } catch (err) {
+            console.error(err);
+            showToast('No se pudo armar el SQL: ' + err.message, true);
+            return;
+        }
+
+        const stamp = new Date().toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '_');
+        const blob = new Blob([sql], { type: 'application/sql;charset=utf-8' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `inspectorio_sheets_${stamp}.sql`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+
+        try {
+            const result = await api('marcar_exportados', {
+                reportes: lista.map(r => ({ inspectionNo: r.numReporte, fechaGuardado: r.fechaGuardado }))
+            });
+            if (!result.success) throw new Error(result.error || 'No se pudo marcar como exportados.');
+            reportesListaCargada = false;
+            showToast(`Se descargó el SQL con ${lista.length} reporte(s) y quedaron marcados como exportados.`);
+            await mostrarModalExportar();
+        } catch (err) {
+            showToast('El SQL se descargó, pero no se pudo marcar en la hoja: ' + err.message, true);
+        }
+    }
+
+    function cerrarModalReportes() {
+        el('modalReportes')?.classList.add('hidden');
+        document.body.classList.remove('modal-open');
+    }
+
+    function showSavingModal(title, text) {
+        const modal = el('savingModal');
+        if (!modal) return;
+
+        el('savingSpinner')?.classList.remove('hidden');
+        el('savingCheck')?.classList.add('hidden');
+        el('savingSummary')?.classList.add('hidden');
+        el('btn-close-saving')?.classList.add('hidden');
+        setText('savingTitle', title || 'Guardando...');
+        setText('savingText', text || 'Procesando...');
+        modal.classList.remove('hidden');
+    }
+
+    function updateSavingProgress(title, text, isError) {
+        setText('savingTitle', title);
+        setText('savingText', text);
+        el('savingSpinner')?.classList.add('hidden');
+
+        if (!isError) {
+            el('savingCheck')?.classList.remove('hidden');
+        }
+
+        el('btn-close-saving')?.classList.remove('hidden');
+    }
+
+    function showSavingSuccess(result) {
+        el('savingSpinner')?.classList.add('hidden');
+        el('savingCheck')?.classList.remove('hidden');
+        setText('savingTitle', 'Guardado correctamente');
+        setText('savingText', result.message || 'Reporte registrado correctamente.');
+        setText('sumIdReporte', result.idReporte || '-');
+        setText('sumInspNum', value('hdrInspNum') || result.inspectionNo || '-');
+        setText('sumClient', value('hdrClientName') || '-');
+        setText('sumDate', value('hdrReportDate') || todayISO());
+        el('savingSummary')?.classList.remove('hidden');
+        el('btn-close-saving')?.classList.remove('hidden');
+    }
+
+    function closeSavingModal() {
+        el('savingModal')?.classList.add('hidden');
+    }
+
+    function init() {
+        toggleHeaderPanel(false);
+        renderChecklistModuleB();
+        renderTests();
+        cargarClientes(value('hdrClientName') || DEFAULT_CLIENT_NAME);
+
+        const poContainer = el('po-container');
+        if (poContainer && poContainer.children.length === 0) addNextPO();
+
+        const defectsContainer = el('defects-container');
+        if (defectsContainer && defectsContainer.children.length === 0) addNextDefect();
+
+        if (!value('hdrReportDate')) setValue('hdrReportDate', todayISO());
+
+        window.addEventListener('scroll', updateScrollFloatButton, { passive: true });
+        window.addEventListener('resize', updateScrollFloatButton);
+        updateScrollFloatButton();
+
+        el('configWarning')?.classList.toggle('hidden', API_CONFIGURADA);
+
+        const inputBuscar = el('inputBuscarReporte');
+        if (inputBuscar) {
+            inputBuscar.addEventListener('input', programarSugerenciasBusqueda);
+            inputBuscar.addEventListener('focus', programarSugerenciasBusqueda);
+            inputBuscar.addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    buscarReporte();
+                }
+
+                if (e.key === 'Escape') {
+                    ocultarSugerenciasBusqueda();
+                    closeHeaderActionMenu();
+                }
+            });
+        }
+
+        document.addEventListener('click', e => {
+            if (!e.target.closest || !e.target.closest('.search-field')) {
+                ocultarSugerenciasBusqueda();
+            }
+
+            if (!e.target.closest || !e.target.closest('.header-actions-dropdown')) {
+                closeHeaderActionMenu();
+            }
+        });
+
+        document.addEventListener('keydown', e => {
+            if (e.code === 'F11' || e.key === 'F10') {
+                e.preventDefault();
+                mostrarModalReportes(true);
+            }
+        });
+
+        if (!API_CONFIGURADA) return;
+
+        api('listar_reportes').then(result => {
+            if (result.success && Array.isArray(result.data)) {
+                reportesCache = result.data;
+                reportesListaCargada = true;
+            }
+        }).catch(() => {});
+    }
+
+    window.goToModule = goToModule;
+    window.checkPending = checkPending;
+    window.calculateRejectTotal = calculateRejectTotal;
+    window.addNextPO = addNextPO;
+    window.removeDynamicBlock = removeDynamicBlock;
+    window.addNextDefect = addNextDefect;
+    window.finalizeDefects = finalizeDefects;
+    window.compareAcceptance = compareAcceptance;
+    window.calculateResultF = calculateResultF;
+    window.updateResult = updateResult;
+    window.toggleHeaderPanel = toggleHeaderPanel;
+    window.toggleHeaderActionMenu = toggleHeaderActionMenu;
+    window.closeHeaderActionMenu = closeHeaderActionMenu;
+    window.toggleScrollPosition = toggleScrollPosition;
+    window.guardarReporte = guardarReporte;
+    window.buscarReporte = buscarReporte;
+    window.nuevoReporte = nuevoReporte;
+    window.mostrarModalReportes = mostrarModalReportes;
+    window.cerrarModalReportes = cerrarModalReportes;
+    window.cargarReporteDesdeTabla = cargarReporteDesdeTabla;
+    window.eliminarReporteUI = eliminarReporteUI;
+    window.closeSavingModal = closeSavingModal;
+    window.cargarClientes = cargarClientes;
+    window.mostrarModalExportar = mostrarModalExportar;
+    window.cerrarModalExportar = cerrarModalExportar;
+    window.actualizarResumenExportar = actualizarResumenExportar;
+    window.descargarSql = descargarSql;
+
+    document.addEventListener('DOMContentLoaded', init);
+})();
+
+</script>
+</body>
+</html>
